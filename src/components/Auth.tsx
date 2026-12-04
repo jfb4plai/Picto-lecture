@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { BookOpen } from 'lucide-react';
+import { Header } from './Header';
 
 export const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -55,9 +55,10 @@ export const Auth = () => {
 
   if (passwordRecovery) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center p-4">
-        <div className="plai-card w-full max-w-md shadow-xl" style={{ padding: '2rem' }}>
-          <h1 className="font-serif text-2xl text-center text-[var(--text)] mb-6">
+      <div className="plai-wrap plai-wrap-narrow">
+        <Header />
+        <div className="max-w-md mx-auto py-4">
+          <h1 className="font-semibold text-2xl text-center text-[var(--text)] mb-6">
             Nouveau mot de passe
           </h1>
           <form onSubmit={handleUpdatePassword} className="space-y-5">
@@ -86,9 +87,10 @@ export const Auth = () => {
 
   if (resetMode) {
     return (
-      <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center p-4">
-        <div className="plai-card w-full max-w-md shadow-xl" style={{ padding: '2rem' }}>
-          <h1 className="font-serif text-2xl text-center text-[var(--text)] mb-2">
+      <div className="plai-wrap plai-wrap-narrow">
+        <Header />
+        <div className="max-w-md mx-auto py-4">
+          <h1 className="font-semibold text-2xl text-center text-[var(--text)] mb-2">
             Mot de passe oublié
           </h1>
           <p className="text-center text-[var(--text2)] mb-6 text-sm">
@@ -115,7 +117,7 @@ export const Auth = () => {
           <div className="mt-6 text-center">
             <button
               onClick={() => setResetMode(false)}
-              className="text-[var(--teal)] hover:opacity-80 text-sm font-medium transition"
+              className="text-[var(--accent-dark)] hover:opacity-80 text-sm font-medium transition"
             >
               ← Retour à la connexion
             </button>
@@ -126,21 +128,14 @@ export const Auth = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center p-4">
-      <div className="plai-card w-full max-w-md shadow-xl" style={{ padding: '2rem' }}>
-        <div className="flex items-center justify-center mb-8">
-          <div className="bg-[var(--teal)] p-3 rounded-full">
-            <BookOpen className="w-8 h-8 text-white" />
-          </div>
-        </div>
-
-        <h1 className="font-serif text-3xl text-center text-[var(--text)] mb-2">
-          Picto Lecture
-        </h1>
-        <p className="text-center text-[var(--text2)] mb-8">
-          Aide à la lecture par pictogrammes
-        </p>
-
+    <div className="plai-wrap plai-wrap-narrow">
+      <Header />
+      <span className="plai-pill">Pôle Territorial de la Ville de Liège (PLAI)</span>
+      <h1 className="plai-h1">Des pictogrammes pour que chaque élève <b>comprenne et s’exprime</b></h1>
+      <p className="mb-6 text-[var(--text2)]">
+        Ajouter des pictogrammes à un texte ou composer un tableau de langage assisté.
+      </p>
+      <div className="max-w-md mx-auto">
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label htmlFor="email" className="plai-label">
@@ -191,7 +186,7 @@ export const Auth = () => {
         <div className="mt-6 text-center space-y-2">
           <button
             onClick={() => setIsLogin(!isLogin)}
-            className="block w-full text-[var(--teal)] hover:opacity-80 text-sm font-medium transition"
+            className="block w-full text-[var(--accent-dark)] hover:opacity-80 text-sm font-medium transition"
           >
             {isLogin ? "Créer un compte" : "Déjà inscrit ? Se connecter"}
           </button>

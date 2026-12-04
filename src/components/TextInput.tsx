@@ -84,7 +84,7 @@ export const TextInput = ({ onTextSubmit, loading }: TextInputProps) => {
 
   return (
     <div className="plai-card">
-      <h2 className="font-serif text-xl text-[var(--text)] mb-4">Nouvelle histoire</h2>
+      <h2 className="font-semibold text-xl text-[var(--text)] mb-4">Nouvelle histoire</h2>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>

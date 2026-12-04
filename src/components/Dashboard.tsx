@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { LogOut, BookOpen } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import { Header } from './Header';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase, UserPreferences, Story } from '../lib/supabase';
 import { TextInput } from './TextInput';
@@ -16,6 +17,7 @@ type ProcessedWord = {
   type?: string;
   isLineBreak?: boolean;
   isAmbiguous?: boolean;
+  customLabel?: string;
 };
 
 export const Dashboard = () => {
@@ -86,7 +88,7 @@ export const Dashboard = () => {
     }
   };
 
-  const handleSaveStory = async () => {
+  const handleSaveStory = async (words: ProcessedWord[]) => {
     if (!currentStory || !preferences || !user) return;
 
     setSaving(true);
@@ -96,7 +98,7 @@ export const Dashboard = () => {
         user_id: user.id,
         title: currentStory.title,
         original_text: currentStory.originalText,
-        processed_text: currentStory.processedWords,
+        processed_text: words,
         language: preferences.language,
         settings_snapshot: {
           replace_nouns: preferences.replace_nouns,
@@ -108,6 +110,7 @@ export const Dashboard = () => {
         },
       });
 
+      setCurrentStory({ ...currentStory, processedWords: words });
       setRefreshTrigger((prev) => prev + 1);
       alert('Histoire sauvegardée avec succès !');
     } catch (error) {
@@ -127,48 +130,18 @@ export const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)]">
-      <header className="bg-white border-b border-[var(--border)]">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center flex-1">
-            <div className="bg-[var(--teal)] p-2 rounded-lg mr-3">
-              <BookOpen className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="font-serif text-xl text-[var(--text)]">Picto Lecture</h1>
-            </div>
-          </div>
+    <div className="plai-wrap">
+      <Header>
+        <button onClick={() => signOut()} className="plai-btn-ghost flex items-center">
+          <LogOut className="w-4 h-4 mr-2" />
+          Déconnexion
+        </button>
+      </Header>
 
-          <div className="flex-1 flex justify-center">
-            <img
-              src="/nouveau_logo_plai_(1).jpg"
-              alt="Logo PLAI"
-              className="h-16 object-contain"
-            />
-          </div>
-
-          <div className="flex-1 flex justify-end">
-            <button
-              onClick={() => signOut()}
-              className="plai-btn-ghost flex items-center"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Déconnexion
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <nav className="flex gap-2 mb-6" aria-label="Mode">
+      <main>
+        <nav className="plai-tabs" aria-label="Mode">
           {([['histoire', 'Histoire'], ['tla', 'Tableau (TLA)']] as const).map(([id, name]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setMode(id)}
-              aria-pressed={mode === id}
-              className={mode === id ? 'plai-btn' : 'plai-btn-ghost'}
-            >
+            <button key={id} type="button" className="plai-tab" aria-pressed={mode === id} onClick={() => setMode(id)}>
               {name}
             </button>
           ))}
@@ -177,8 +150,7 @@ export const Dashboard = () => {
         {mode === 'tla' && <TlaBuilder />}
 
         {/* Masqué plutôt que démonté : l'histoire en cours n'est pas perdue */}
-        <div className={mode === 'histoire' ? 'grid grid-cols-1 lg:grid-cols-3 gap-6' : 'hidden'}>
-          <div className="lg:col-span-2 space-y-6">
+        <div className={mode === 'histoire' ? 'space-y-6' : 'hidden'}>
             <TextInput onTextSubmit={handleTextSubmit} loading={processing} />
 
             {currentStory && preferences && (
@@ -198,11 +170,8 @@ export const Dashboard = () => {
               onStorySelect={handleStorySelect}
               refreshTrigger={refreshTrigger}
             />
-          </div>
 
-          <div>
             <PreferencesPanel onPreferencesChange={setPreferences} />
-          </div>
         </div>
       </main>
     </div>

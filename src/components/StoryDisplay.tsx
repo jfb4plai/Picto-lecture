@@ -22,7 +22,7 @@ type StoryDisplayProps = {
   processedWords: ProcessedWord[];
   fontSize: number;
   lineSpacing: number;
-  onSave: () => void;
+  onSave: (words: ProcessedWord[]) => void;
   saving: boolean;
   language: string;
   hideTextUnderPictograms: boolean;
@@ -412,7 +412,9 @@ export const StoryDisplay = ({
     }
   };
 
-  const EditPanel = ({ word, index }: { word: ProcessedWord; index: number }) => (
+  // Fonction de rendu et non composant : un composant déclaré ici serait recréé à chaque
+  // frappe, et le champ en cours de saisie perdrait le curseur.
+  const renderEditPanel = (word: ProcessedWord, index: number) => (
     <div className="absolute top-full mt-2 bg-white border rounded-lg shadow-lg p-4 z-10 min-w-[320px]" style={{ borderColor: 'var(--border)' }}>
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-semibold text-[var(--text)]">Modifier "{word.original}"</h3>
@@ -461,7 +463,7 @@ export const StoryDisplay = ({
                 className="px-3 py-1 rounded-lg text-sm transition"
                 style={
                   word.type === type
-                    ? { background: 'var(--teal)', color: '#fff' }
+                    ? { background: 'var(--accent-dark)', color: '#fff' }
                     : { background: 'var(--surface2)', color: 'var(--text2)' }
                 }
               >
@@ -501,7 +503,7 @@ export const StoryDisplay = ({
       <div>
         {loadingAlternatives ? (
           <div className="flex items-center justify-center py-4">
-            <RefreshCw className="w-5 h-5 animate-spin" style={{ color: 'var(--teal)' }} />
+            <RefreshCw className="w-5 h-5 animate-spin" style={{ color: 'var(--accent-dark)' }} />
           </div>
         ) : alternatives.length > 0 ? (
           <div className="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto">
@@ -509,7 +511,7 @@ export const StoryDisplay = ({
               <button
                 key={alt.id}
                 onClick={() => handleSelectAlternative(alt)}
-                className="flex flex-col items-center p-2 border rounded-lg transition hover:bg-[var(--teal-bg)]"
+                className="flex flex-col items-center p-2 border rounded-lg transition hover:bg-[var(--accent-bg)]"
                 style={{ borderColor: 'var(--border)' }}
                 title={alt.keywords.join(', ')}
               >
@@ -526,11 +528,11 @@ export const StoryDisplay = ({
 
   return (
     <div className="plai-card">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
-          <h2 className="font-serif text-xl text-[var(--text)]">{title}</h2>
+          <h2 className="font-semibold text-xl text-[var(--text)]">{title}</h2>
           {hideTextUnderPictograms && (
-            <span className="px-2 py-1 text-xs font-medium rounded" style={{ background: 'var(--teal-bg)', color: 'var(--teal)' }}>
+            <span className="px-2 py-1 text-xs font-medium rounded" style={{ background: 'var(--accent-bg)', color: 'var(--accent-dark)' }}>
               Mode sans texte
             </span>
           )}
@@ -542,7 +544,7 @@ export const StoryDisplay = ({
               className={`flex items-center px-4 py-2 rounded-lg transition ${
                 speaking
                   ? 'bg-orange-500 text-white hover:bg-orange-600'
-                  : 'bg-purple-600 text-white hover:bg-purple-700'
+                  : 'bg-[#EEEDFE] text-[#3C3489] border border-[#AFA9EC]'
               }`}
               title={speaking ? 'Arrêter la lecture' : 'Lire tout'}
             >
@@ -561,7 +563,7 @@ export const StoryDisplay = ({
             </select>
           </div>
           <button
-            onClick={onSave}
+            onClick={() => onSave(modifiedWords)}
             disabled={saving}
             className="plai-btn flex items-center"
           >
@@ -571,7 +573,7 @@ export const StoryDisplay = ({
           <button
             onClick={handleExportPDF}
             disabled={exporting}
-            className="flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50"
+            className="plai-btn-ghost flex items-center"
           >
             <FileText className="w-4 h-4 mr-2" />
             {exporting ? 'Export...' : 'PDF'}
@@ -585,7 +587,7 @@ export const StoryDisplay = ({
           </button>
           <button
             onClick={handleExportText}
-            className="flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+            className="plai-btn-ghost flex items-center"
           >
             <Download className="w-4 h-4 mr-2" />
             Texte
@@ -649,13 +651,13 @@ export const StoryDisplay = ({
                         ? 'bg-amber-500 hover:bg-amber-600'
                         : 'opacity-0 group-hover:opacity-100'
                     }`}
-                    style={word.isAmbiguous ? undefined : { background: 'var(--teal)' }}
+                    style={word.isAmbiguous ? undefined : { background: 'var(--accent-dark)' }}
                     title="Modifier"
                   >
                     <Edit2 className="w-3 h-3" />
                   </button>
                 </div>
-                {isEditing && <EditPanel word={word} index={index} />}
+                {isEditing && renderEditPanel(word, index)}
               </span>
             );
           }
@@ -666,12 +668,12 @@ export const StoryDisplay = ({
               <span className="text-gray-800">{normalizeDisplayText(word.original, index)}</span>
               <button
                 onClick={() => handleEditWord(index)}
-                className="absolute -top-2 -right-3 bg-gray-400 hover:bg-[var(--teal)] text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition"
+                className="absolute -top-2 -right-3 bg-gray-400 hover:bg-[var(--accent-dark)] text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition"
                 title="Ajouter un pictogramme"
               >
                 <Plus className="w-3 h-3" />
               </button>
-              {isEditing && <EditPanel word={word} index={index} />}
+              {isEditing && renderEditPanel(word, index)}
             </span>
           );
         })}

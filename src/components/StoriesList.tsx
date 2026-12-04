@@ -61,21 +61,21 @@ export const StoriesList = ({ onStorySelect, refreshTrigger }: StoriesListProps)
   return (
     <div className="plai-card">
       <div className="flex items-center mb-4">
-        <BookOpen className="w-5 h-5 text-[var(--teal)] mr-2" />
-        <h2 className="font-serif text-xl text-[var(--text)]">Mes histoires</h2>
+        <BookOpen className="w-5 h-5 text-[var(--accent-dark)] mr-2" />
+        <h2 className="font-semibold text-xl text-[var(--text)]">Mes histoires</h2>
       </div>
 
       <div className="space-y-3">
         {stories.map((story) => (
           <div
             key={story.id}
-            className="border rounded-lg p-4 transition cursor-pointer group hover:border-[var(--teal)]"
+            className="border rounded-lg p-4 transition cursor-pointer group hover:border-[var(--accent-dark)]"
             style={{ borderColor: 'var(--border)' }}
             onClick={() => onStorySelect(story)}
           >
             <div className="flex items-start justify-between">
               <div className="flex-1">
-                <h3 className="font-medium text-[var(--text)] transition group-hover:text-[var(--teal)]">
+                <h3 className="font-medium text-[var(--text)] transition group-hover:text-[var(--accent-dark)]">
                   {story.title}
                 </h3>
                 <p className="text-sm text-gray-500 mt-1">
@@ -95,8 +95,8 @@ export const StoriesList = ({ onStorySelect, refreshTrigger }: StoriesListProps)
                     e.stopPropagation();
                     onStorySelect(story);
                   }}
-                  className="p-2 rounded-lg transition hover:bg-[var(--teal-bg)]"
-                  style={{ color: 'var(--teal)' }}
+                  className="p-2 rounded-lg transition hover:bg-[var(--accent-bg)]"
+                  style={{ color: 'var(--accent-dark)' }}
                   title="Voir"
                 >
                   <Eye className="w-4 h-4" />

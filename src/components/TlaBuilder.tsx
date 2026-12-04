@@ -124,7 +124,7 @@ export const TlaBuilder = () => {
   return (
     <div className="space-y-4">
       <div className="plai-card space-y-4">
-        <h2 className="font-serif text-xl">Tableau de langage assisté</h2>
+        <h2 className="font-semibold text-xl">Tableau de langage assisté</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-4">
             <div>
@@ -192,7 +192,7 @@ export const TlaBuilder = () => {
           <div className="tla-grid tla-screen" style={gridStyle}>{sheetCells(open)}</div>
 
           {current && selected !== null && (
-            <div className="border rounded-lg p-4 space-y-3" style={{ borderColor: 'var(--teal)' }}>
+            <div className="border rounded-lg p-4 space-y-3" style={{ borderColor: 'var(--accent-dark)' }}>
               <div className="flex justify-between items-center">
                 <strong>Case {selected + 1}</strong>
                 <button type="button" aria-label="Fermer" onClick={() => setSelected(null)}>
