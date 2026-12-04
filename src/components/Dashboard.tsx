@@ -6,6 +6,7 @@ import { TextInput } from './TextInput';
 import { PreferencesPanel } from './PreferencesPanel';
 import { StoryDisplay } from './StoryDisplay';
 import { StoriesList } from './StoriesList';
+import { TlaBuilder } from './TlaBuilder';
 
 type ProcessedWord = {
   original: string;
@@ -19,6 +20,7 @@ type ProcessedWord = {
 
 export const Dashboard = () => {
   const { user, signOut } = useAuth();
+  const [mode, setMode] = useState<'histoire' | 'tla'>('histoire');
   const [preferences, setPreferences] = useState<UserPreferences | null>(null);
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -158,7 +160,24 @@ export const Dashboard = () => {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <nav className="flex gap-2 mb-6" aria-label="Mode">
+          {([['histoire', 'Histoire'], ['tla', 'Tableau (TLA)']] as const).map(([id, name]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setMode(id)}
+              aria-pressed={mode === id}
+              className={mode === id ? 'plai-btn' : 'plai-btn-ghost'}
+            >
+              {name}
+            </button>
+          ))}
+        </nav>
+
+        {mode === 'tla' && <TlaBuilder />}
+
+        {/* Masqué plutôt que démonté : l'histoire en cours n'est pas perdue */}
+        <div className={mode === 'histoire' ? 'grid grid-cols-1 lg:grid-cols-3 gap-6' : 'hidden'}>
           <div className="lg:col-span-2 space-y-6">
             <TextInput onTextSubmit={handleTextSubmit} loading={processing} />
 
