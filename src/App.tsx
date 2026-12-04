@@ -1,6 +1,7 @@
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { Auth } from './components/Auth';
 import { Dashboard } from './components/Dashboard';
+import { DysToggle } from './components/DysToggle';
 
 function AppContent() {
   const { user, loading, passwordRecovery } = useAuth();
@@ -20,6 +21,7 @@ function App() {
   return (
     <AuthProvider>
       <AppContent />
+      <DysToggle />
     </AuthProvider>
   );
 }

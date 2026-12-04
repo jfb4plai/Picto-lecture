@@ -1,30 +1,52 @@
 /* ── Style guide PLAI — partagé Login + TeacherDashboard ── */
 :root {
-  --bg: #faf9f7;
+  --bg: #f0efe8;
   --surface: #ffffff;
-  --surface2: #f4f2ee;
-  --border: #e8e4dd;
-  --border2: #d4cfc6;
-  --text: #1a1814;
-  --text2: #5a564f;
-  --text3: #9a958c;
-  --teal: #0f6e56;
-  --teal-bg: #e1f5ee;
-  --teal-border: #1d9e75;
-  --radius: 10px;
-  --radius-sm: 6px;
+  --surface2: #f7f6f3;
+  --border: rgba(0,0,0,.12);
+  --border2: rgba(0,0,0,.22);
+  --text: #1a1a1a;
+  --text2: #555555;
+  --text3: #6f6f6f;
+  --accent: #EF9F27;
+  --accent-dark: #633806;
+  --accent-bg: #FAEEDA;
+  --accent-border: #FAC775;
+  --ff: 'Segoe UI', system-ui, sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'DM Sans', sans-serif;
-  background: var(--bg);
+  font-family: var(--ff);
   color: var(--text);
-  font-size: 15px;
-  line-height: 1.7;
+  background: var(--bg);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 16px 16px 72px;
 }
+
+/* ── MISE EN PAGE (style FlashPLAI) ── */
+.plai-wrap { max-width: 860px; margin: 0 auto; background: var(--surface); border-radius: var(--radius); padding: 20px; box-shadow: 0 2px 20px rgba(0,0,0,.08); }
+.plai-wrap-narrow { max-width: 680px; }
+.plai-hdr { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
+.plai-hdr img { height: 36px; width: auto; margin-left: auto; }
+.plai-logo { font-size: 20px; font-weight: 600; }
+.plai-logo b { color: var(--accent); }
+.plai-pill { display: inline-block; background: #E1F5EE; color: #085041; border: 1px solid #9FE1CB; border-radius: 999px; padding: 4px 14px; font-weight: 600; margin-bottom: 14px; }
+.plai-h1 { font-size: 28px; line-height: 1.2; margin-bottom: 10px; }
+.plai-h1 b { color: var(--accent); }
+.plai-tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.plai-tab { font: inherit; font-weight: 500; padding: 8px 14px; background: none; border: none; border-bottom: 3px solid transparent; color: var(--text2); cursor: pointer; }
+.plai-tab[aria-pressed=true] { color: var(--text); border-bottom-color: var(--accent); }
+.dys-fab { position: fixed; right: 12px; bottom: 12px; z-index: 150; font: inherit; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border2); background: var(--surface); color: var(--text); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.dys-fab[aria-pressed=true] { background: var(--text); color: var(--surface); }
+body.dys { --ff: Arial, Helvetica, sans-serif; line-height: 1.7; letter-spacing: .03em; word-spacing: .12em; }
+body.dys button, body.dys input, body.dys select, body.dys textarea { font-family: inherit; letter-spacing: inherit; }
 
 /* ── NAV ── */
 .plai-nav {
@@ -37,7 +59,7 @@ body {
   height: 52px;
 }
 .plai-nav-logo {
-  font-family: 'DM Serif Display', serif;
+  font-family: var(--ff);
   font-size: 18px; color: var(--text); text-decoration: none;
   display: flex; align-items: center; gap: 10px;
   background: none; border: none; cursor: pointer; padding: 0;
@@ -53,14 +75,14 @@ body {
 
 /* ── BANNER ── */
 .plai-banner {
-  background: var(--teal-bg);
-  border-bottom: 1px solid var(--teal-border);
+  background: var(--accent-bg);
+  border-bottom: 1px solid var(--accent-border);
   padding: 0.65rem 2rem;
   text-align: center;
   font-size: 13px;
-  color: var(--teal);
+  color: var(--accent-dark);
 }
-.plai-banner a { color: var(--teal); font-weight: 500; }
+.plai-banner a { color: var(--accent-dark); font-weight: 500; }
 
 /* ── CONTAINER ── */
 .plai-container { max-width: 760px; margin: 0 auto; padding: 0 1.5rem; }
@@ -73,7 +95,7 @@ body {
 .plai-section:first-child { border-top: none; }
 
 .plai-section h2 {
-  font-family: 'DM Serif Display', serif;
+  font-family: var(--ff);
   font-size: 22px; margin-bottom: 1.25rem; color: var(--text);
 }
 
@@ -88,20 +110,20 @@ body {
 
 /* ── BUTTONS ── */
 .plai-btn {
-  background: var(--teal); color: #fff;
-  border: none; border-radius: var(--radius-sm);
+  background: var(--accent-bg); color: var(--accent-dark);
+  border: 1px solid var(--accent-border); border-radius: var(--radius-sm);
   padding: 9px 18px; font-size: 14px; font-weight: 500;
-  font-family: 'DM Sans', sans-serif; cursor: pointer;
+  font-family: var(--ff); cursor: pointer;
   transition: opacity 0.15s;
 }
-.plai-btn:hover { opacity: 0.88; }
+.plai-btn:hover { background: var(--accent-border); }
 .plai-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .plai-btn-ghost {
   background: none; border: 1px solid var(--border2);
   border-radius: var(--radius-sm); padding: 8px 16px;
   font-size: 14px; color: var(--text2);
-  font-family: 'DM Sans', sans-serif; cursor: pointer;
+  font-family: var(--ff); cursor: pointer;
   transition: background 0.15s;
 }
 .plai-btn-ghost:hover { background: var(--surface2); }
@@ -114,10 +136,10 @@ body {
 }
 .plai-input {
   width: 100%; border: 1px solid var(--border2); border-radius: var(--radius-sm);
-  padding: 9px 12px; font-size: 15px; font-family: 'DM Sans', sans-serif;
-  background: var(--bg); color: var(--text); outline: none; transition: border 0.15s;
+  padding: 9px 12px; font-size: 15px; font-family: var(--ff);
+  background: var(--surface); color: var(--text); outline: none; transition: border 0.15s;
 }
-.plai-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15,110,86,0.1); }
+.plai-input:focus { border-color: var(--accent-dark); box-shadow: 0 0 0 3px rgba(239,159,39,.25); }
 
 select.plai-input { cursor: pointer; }
 textarea.plai-input { resize: vertical; }
@@ -142,7 +164,7 @@ textarea.plai-input { resize: vertical; }
 /* ── EMPTY STATE ── */
 .plai-empty {
   text-align: center; padding: 3rem 0; color: var(--text3);
-  font-family: 'DM Serif Display', serif; font-style: italic; font-size: 17px;
+  font-family: var(--ff); font-style: italic; font-size: 17px;
 }
 
 /* ── ERROR ── */
@@ -154,7 +176,42 @@ textarea.plai-input { resize: vertical; }
 
 /* ── SUCCESS ── */
 .plai-success {
-  background: var(--teal-bg); border: 1px solid var(--teal-border);
-  color: var(--teal); border-radius: var(--radius-sm);
+  background: var(--accent-bg); border: 1px solid var(--accent-border);
+  color: var(--accent-dark); border-radius: var(--radius-sm);
   padding: 0.6rem 0.9rem; font-size: 13px; margin-bottom: 0.75rem;
+}
+
+/* ── TLA ── */
+.tla-help { font-size: 13px; color: var(--text2); margin-top: 4px; }
+.tla-grid { display: grid; gap: 6px; }
+.tla-cell {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  min-width: 0; min-height: 0; padding: 6px; overflow: hidden;
+  border: 2px solid #1a1814; border-radius: 8px; color: #1a1814;
+}
+.tla-cell img, .tla-noimg { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.tla-label { font-size: 16px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.tla-screen { grid-auto-rows: 1fr; }
+.tla-screen .tla-cell { height: 130px; cursor: pointer; }
+.tla-selected { outline: 4px solid var(--accent-dark); }
+.tla-flag { position: absolute; top: 2px; right: 4px; font-size: 11px; background: #1a1814; color: #fff; padding: 0 4px; border-radius: 4px; }
+.tla-print { display: none; }
+
+@media print {
+  body:has(> .tla-print) { background: #fff; padding: 0; }
+  .dys-fab { display: none; }
+  body:has(> .tla-print) > #root { display: none; }
+  .tla-print {
+    display: flex; flex-direction: column; gap: 3mm;
+    width: 277mm; height: 188mm; overflow: hidden;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .tla-print-head { display: flex; align-items: center; gap: 5mm; }
+  .tla-print-head img { height: 14mm; width: auto; }
+  .tla-print-foot { display: flex; justify-content: space-between; gap: 5mm; font-size: 11pt; line-height: 1.2; }
+  .tla-print h1 { font-size: 18pt; line-height: 1.2; }
+  .tla-print .tla-grid { flex: 1; min-height: 0; gap: 2mm; }
+  .tla-print .tla-label { font-size: 14pt; line-height: 1.2; }
+  .tla-print p { font-size: 7pt; }
+  @page { size: A4 landscape; margin: 10mm; }
 }

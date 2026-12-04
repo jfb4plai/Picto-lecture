@@ -16,8 +16,8 @@ export default {
         'jfb-subtil':    '#f9f9f7',
       },
       fontFamily: {
-        sans: ['DM Sans', 'Inter', 'system-ui', 'sans-serif'],
-        serif: ['DM Serif Display', 'serif'],
+        sans: ['var(--ff)'],
+        serif: ['var(--ff)'],
       },
     },
   },

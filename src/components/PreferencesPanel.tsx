@@ -176,12 +176,12 @@ export const PreferencesPanel = ({ onPreferencesChange }: PreferencesPanelProps)
   return (
     <div className="plai-card">
       <div className="flex items-center mb-6">
-        <Settings className="w-5 h-5 text-[var(--teal)] mr-2" />
-        <h2 className="font-serif text-xl text-[var(--text)]">Paramètres</h2>
+        <Settings className="w-5 h-5 text-[var(--accent-dark)] mr-2" />
+        <h2 className="font-semibold text-xl text-[var(--text)]">Paramètres</h2>
       </div>
 
       <div className="space-y-6">
-        <div className="rounded-lg p-4" style={{ background: 'var(--teal-bg)', border: '1px solid var(--teal-border)' }}>
+        <div className="rounded-lg p-4" style={{ background: 'var(--accent-bg)', border: '1px solid var(--accent-border)' }}>
           <label className="flex items-center justify-between cursor-pointer">
             <div>
               <h3 className="text-sm font-semibold text-[var(--text)] mb-1">Masquer le texte sous les pictogrammes</h3>
@@ -194,7 +194,7 @@ export const PreferencesPanel = ({ onPreferencesChange }: PreferencesPanelProps)
                 setPreferences({ ...preferences, hide_text_under_pictograms: e.target.checked })
               }
               className="w-5 h-5 rounded focus:ring-2"
-              style={{ accentColor: 'var(--teal)' }}
+              style={{ accentColor: 'var(--accent-dark)' }}
             />
           </label>
         </div>
@@ -224,7 +224,7 @@ export const PreferencesPanel = ({ onPreferencesChange }: PreferencesPanelProps)
                   setPreferences({ ...preferences, replace_nouns: e.target.checked })
                 }
                 className="w-4 h-4 rounded focus:ring-2"
-                style={{ accentColor: 'var(--teal)' }}
+                style={{ accentColor: 'var(--accent-dark)' }}
               />
               <span className="ml-3 text-[var(--text)]">Noms</span>
             </label>
@@ -236,7 +236,7 @@ export const PreferencesPanel = ({ onPreferencesChange }: PreferencesPanelProps)
                   setPreferences({ ...preferences, replace_verbs: e.target.checked })
                 }
                 className="w-4 h-4 rounded focus:ring-2"
-                style={{ accentColor: 'var(--teal)' }}
+                style={{ accentColor: 'var(--accent-dark)' }}
               />
               <span className="ml-3 text-[var(--text)]">Verbes</span>
             </label>
@@ -248,7 +248,7 @@ export const PreferencesPanel = ({ onPreferencesChange }: PreferencesPanelProps)
                   setPreferences({ ...preferences, replace_adjectives: e.target.checked })
                 }
                 className="w-4 h-4 rounded focus:ring-2"
-                style={{ accentColor: 'var(--teal)' }}
+                style={{ accentColor: 'var(--accent-dark)' }}
               />
               <span className="ml-3 text-[var(--text)]">Adjectifs</span>
             </label>
@@ -294,7 +294,7 @@ export const PreferencesPanel = ({ onPreferencesChange }: PreferencesPanelProps)
                       checked={list.enabled}
                       onChange={() => toggleListEnabled(list.id, !list.enabled)}
                       className="w-4 h-4 rounded focus:ring-2"
-                      style={{ accentColor: 'var(--teal)' }}
+                      style={{ accentColor: 'var(--accent-dark)' }}
                     />
                     <button
                       onClick={() => setSelectedListId(selectedListId === list.id ? null : list.id)}
@@ -348,13 +348,13 @@ export const PreferencesPanel = ({ onPreferencesChange }: PreferencesPanelProps)
                         <span
                           key={word}
                           className="inline-flex items-center px-2 py-1 rounded text-sm"
-                          style={{ background: 'var(--teal-bg)', color: 'var(--teal)' }}
+                          style={{ background: 'var(--accent-bg)', color: 'var(--accent-dark)' }}
                         >
                           {word}
                           <button
                             onClick={() => removeWordFromList(list.id, word)}
                             className="ml-2 hover:opacity-70"
-                            style={{ color: 'var(--teal)' }}
+                            style={{ color: 'var(--accent-dark)' }}
                           >
                             <X className="w-3 h-3" />
                           </button>
