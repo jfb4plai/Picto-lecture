@@ -206,6 +206,9 @@ textarea.plai-input { resize: vertical; }
     width: 277mm; height: 188mm; overflow: hidden;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
+  .tla-print-head { display: flex; align-items: center; gap: 5mm; }
+  .tla-print-head img { height: 14mm; width: auto; }
+  .tla-print-foot { display: flex; justify-content: space-between; gap: 5mm; font-size: 11pt; line-height: 1.2; }
   .tla-print h1 { font-size: 18pt; line-height: 1.2; }
   .tla-print .tla-grid { flex: 1; min-height: 0; gap: 2mm; }
   .tla-print .tla-label { font-size: 14pt; line-height: 1.2; }

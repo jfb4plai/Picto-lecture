@@ -5,16 +5,19 @@ import { Cell, COLORS, GRIDS, TEMPLATES, cellsFromList, pictoUrl, searchPictos }
 
 const STORAGE_KEY = 'picto-tla';
 
-type Saved = { title: string; gridId: string; list: string; cells: Cell[] };
+type Saved = { title: string; gridId: string; list: string; cells: Cell[]; footer: string };
 
 const load = (): Saved => {
-  const empty = { title: '', gridId: '3x4', list: '', cells: [] };
+  const empty = { title: '', gridId: '3x4', list: '', cells: [], footer: '' };
   try {
     return { ...empty, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') };
   } catch {
     return empty;
   }
 };
+
+// Date locale au format du champ date (AAAA-MM-JJ).
+const today = () => new Date().toLocaleDateString('sv-SE');
 
 const colorOf = (id: string) => COLORS.find((c) => c.id === id)?.value ?? '#ffffff';
 
@@ -29,6 +32,9 @@ export const TlaBuilder = () => {
   const [results, setResults] = useState<number[]>([]);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [footer, setFooter] = useState(saved.footer);
+  // Non mémorisée : chaque nouvelle visite repart de la date du jour.
+  const [date, setDate] = useState(today);
 
   const grid = GRIDS.find((g) => g.id === gridId) ?? GRIDS[0];
   const size = grid.rows * grid.cols;
@@ -41,8 +47,8 @@ export const TlaBuilder = () => {
   const current = selected === null ? null : visible[selected];
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ title, gridId, list, cells }));
-  }, [title, gridId, list, cells]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ title, gridId, list, cells, footer }));
+  }, [title, gridId, list, cells, footer]);
 
   const patch = (index: number, change: Partial<Cell>) =>
     setCells((previous) =>
@@ -189,6 +195,20 @@ export const TlaBuilder = () => {
               <Printer className="w-4 h-4" /> Imprimer ou enregistrer en PDF
             </button>
           </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="md:col-span-2">
+              <label className="plai-label" htmlFor="tla-footer">Texte en pied de page</label>
+              <input id="tla-footer" className="plai-input" value={footer} maxLength={150}
+                onChange={(e) => setFooter(e.target.value)} placeholder="Classe de M2, atelier cuisine" />
+              <p className="tla-help">Imprimé en bas de la page. N’écrivez pas de nom d’élève.</p>
+            </div>
+            <div>
+              <label className="plai-label" htmlFor="tla-date">Date</label>
+              <input id="tla-date" type="date" className="plai-input" value={date}
+                onChange={(e) => setDate(e.target.value)} />
+              <p className="tla-help">Date du jour par défaut. Effacez-la pour ne rien imprimer.</p>
+            </div>
+          </div>
           <div className="tla-grid tla-screen" style={gridStyle}>{sheetCells(open)}</div>
 
           {current && selected !== null && (
@@ -255,8 +275,15 @@ export const TlaBuilder = () => {
 
       {createPortal(
         <div className="tla-print">
-          <h1>{title}</h1>
+          <div className="tla-print-head">
+            <img src="/plai-logo.jpg" alt="PLAI" />
+            <h1>{title}</h1>
+          </div>
           <div className="tla-grid" style={gridStyle}>{sheetCells()}</div>
+          <div className="tla-print-foot">
+            <span>{footer}</span>
+            <span>{date && date.split('-').reverse().join('/')}</span>
+          </div>
           <p>Pictogrammes : Sergio Palao, ARASAAC (arasaac.org), propriété du Gouvernement d’Aragon, CC BY-NC-SA.</p>
         </div>,
         document.body,
