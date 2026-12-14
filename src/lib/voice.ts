@@ -6,11 +6,14 @@ export type Speed = (typeof SPEEDS)[number];
 const cache = new Map<string, ArrayBuffer>();
 let context: AudioContext | null = null;
 let playing: AudioBufferSourceNode | null = null;
+let latest = 0;
 
 export async function speak(text: string, speed: Speed): Promise<void> {
   // Activé dès le clic, avant tout « await » : sans cela l'iPad reste muet.
   context ??= new AudioContext();
   const ready = context.resume();
+  // Plusieurs touchers rapides : seul le dernier est lu.
+  const turn = ++latest;
 
   const key = `${speed}:${text}`;
   let audio = cache.get(key);
@@ -32,6 +35,7 @@ export async function speak(text: string, speed: Speed): Promise<void> {
   // decodeAudioData vide le tampon reçu : on lui donne une copie.
   source.buffer = await context.decodeAudioData(audio.slice(0));
   source.connect(context.destination);
+  if (turn !== latest) return;
   playing?.stop();
   playing = source;
   source.start();

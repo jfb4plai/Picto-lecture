@@ -197,9 +197,22 @@ textarea.plai-input { resize: vertical; }
 .tla-flag { position: absolute; top: 2px; right: 4px; font-size: 11px; background: #1a1814; color: #fff; padding: 0 4px; border-radius: 4px; }
 .tla-print { display: none; }
 
+.tla-tablet {
+  position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background: #fff; color: #1a1814; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.tla-tablet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tla-tablet-head h2 { font-size: 20px; font-weight: 700; flex: 1; }
+.tla-tablet .tla-grid { flex: 1; min-height: 0; }
+.tla-tablet .tla-label { font-size: clamp(14px, 2.4vmin, 28px); }
+.tla-tablet button.tla-cell { cursor: pointer; touch-action: manipulation; font: inherit; }
+.tla-speaking { outline: 6px solid var(--accent-dark); outline-offset: -8px; }
+
 @media print {
   body:has(> .tla-print) { background: #fff; padding: 0; }
-  .dys-fab { display: none; }
+  .dys-fab, .tla-tablet { display: none; }
   body:has(> .tla-print) > #root { display: none; }
   .tla-print {
     display: flex; flex-direction: column; gap: 3mm;
