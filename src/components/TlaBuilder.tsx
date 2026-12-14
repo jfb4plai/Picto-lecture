@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BANKS, BankId } from '../lib/banks';
 import { finder } from '../lib/consignes';
-import { speak } from '../lib/voice';
+import { SPEEDS, Speed, speak } from '../lib/voice';
 import { ConsignesAdmin } from './ConsignesAdmin';
 import { createPortal } from 'react-dom';
 import { Printer, Search, Volume2, X } from 'lucide-react';
@@ -14,11 +14,11 @@ const STORAGE_KEY = 'picto-tla';
 
 type Saved = {
   title: string; list: string; cells: Cell[]; footer: string;
-  rows: number; cols: number; orientation: OrientationChoice; bank: BankId;
+  rows: number; cols: number; orientation: OrientationChoice; bank: BankId; speed: Speed;
 };
 
 const load = (): Saved => {
-  const empty = { title: '', list: '', cells: [], footer: '', orientation: 'auto' as const, bank: 'arasaac' as const };
+  const empty = { title: '', list: '', cells: [], footer: '', orientation: 'auto' as const, bank: 'arasaac' as const, speed: 100 as const };
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
     const merged = { ...empty, ...stored, ...parseGrid(stored) };
@@ -26,6 +26,7 @@ const load = (): Saved => {
       ...merged,
       cells: merged.cells.map(migrateCell),
       bank: merged.bank in BANKS ? merged.bank : 'arasaac',
+      speed: SPEEDS.includes(merged.speed) ? merged.speed : 100,
     };
   } catch {
     return { ...empty, ...parseGrid({}) };
@@ -52,6 +53,7 @@ export const TlaBuilder = () => {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [voiceError, setVoiceError] = useState('');
+  const [speed, setSpeed] = useState<Speed>(saved.speed);
   const [footer, setFooter] = useState(saved.footer);
   // Non mémorisée : chaque nouvelle visite repart de la date du jour.
   const [date, setDate] = useState(today);
@@ -71,9 +73,9 @@ export const TlaBuilder = () => {
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(
-      { title, rows, cols, orientation: orientationChoice, bank, list, cells, footer },
+      { title, rows, cols, orientation: orientationChoice, bank, speed, list, cells, footer },
     ));
-  }, [title, rows, cols, orientationChoice, bank, list, cells, footer]);
+  }, [title, rows, cols, orientationChoice, bank, speed, list, cells, footer]);
 
   const patch = (index: number, change: Partial<Cell>) =>
     setCells((previous) =>
@@ -136,7 +138,7 @@ export const TlaBuilder = () => {
   const listen = async (text: string) => {
     setVoiceError('');
     try {
-      await speak(text);
+      await speak(text, speed);
     } catch (error) {
       setVoiceError((error as Error).message);
     }
@@ -326,6 +328,12 @@ export const TlaBuilder = () => {
                   Ce que lit la voix Charline. Si le mot est mal prononcé, écrivez-le comme il se dit
                   (« fisse » pour « fils »). Le texte sous l’image ne change pas. Pas de nom d’élève.
                 </p>
+                <label className="plai-label mt-3" htmlFor="tla-speed">Vitesse de la voix</label>
+                <select id="tla-speed" className="plai-input" value={speed}
+                  onChange={(e) => setSpeed(Number(e.target.value) as Speed)}>
+                  {SPEEDS.map((v) => <option key={v} value={v}>{v === 100 ? '100 % (normale)' : `${v} %`}</option>)}
+                </select>
+                <p className="tla-help">Vaut pour toutes les cases du tableau. Plus lent : chaque son s’entend mieux.</p>
                 {voiceError && <p className="plai-error" role="alert">{voiceError}</p>}
               </div>
               <div>

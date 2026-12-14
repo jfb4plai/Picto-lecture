@@ -1,6 +1,8 @@
 // Voix Charline (Azure, français de Belgique). La clé reste côté serveur.
 const VOICE = 'fr-BE-CharlineNeural';
 const MAX_LENGTH = 100;
+// Pourcentage proposé dans l'app -> débit Azure (1 = débit normal de la voix, 0.5 = minimum).
+const RATES = { 100: 1, 75: 0.75, 50: 0.5 };
 
 const escapeXml = (text) =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
@@ -22,6 +24,8 @@ export default async function handler(req, res) {
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
   if (!text || text.length > MAX_LENGTH) return res.status(400).json({ error: 'text' });
 
+  const rate = RATES[req.body.speed] ?? 1;
+
   try {
     if (!(await signedIn(req.headers.authorization))) return res.status(401).json({ error: 'auth' });
 
@@ -33,8 +37,7 @@ export default async function handler(req, res) {
         'X-Microsoft-OutputFormat': 'audio-24khz-96kbitrate-mono-mp3',
         'User-Agent': 'picto-lecture',
       },
-      // Débit un peu ralenti, comme dans les banques de mots PLAI.
-      body: `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="fr-BE"><voice name="${VOICE}"><prosody rate="0.85">${escapeXml(text)}</prosody></voice></speak>`,
+      body: `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="fr-BE"><voice name="${VOICE}"><prosody rate="${rate}">${escapeXml(text)}</prosody></voice></speak>`,
     });
     if (!audio.ok) return res.status(502).json({ error: 'azure' });
 
