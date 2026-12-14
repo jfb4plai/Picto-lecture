@@ -1,3 +1,6 @@
+// Extension explicite : le fichier est aussi chargé tel quel par les tests Node.
+import { arasaacUrl } from './banks.ts';
+
 export const MAX_ROWS = 8;
 export const MAX_COLS = 6;
 
@@ -55,13 +58,30 @@ export const COLORS = [
   { id: 'rose', name: 'Social', value: '#ffd0e4' },
 ];
 
-export type Cell = {
+type Choice = { image?: string | null; checked?: boolean };
+
+export type Cell = Choice & {
   label: string;
   color: string;
-  // undefined : pas encore cherché ; null : case sans pictogramme
-  pictoId?: number | null;
-  checked?: boolean;
+  // image undefined : pas encore cherché ; null : case sans pictogramme
+  // kept : choix faits dans les autres banques, retrouvés si on y revient.
+  kept?: Record<string, Choice>;
 };
+
+// Les tableaux mémorisés avant les banques notaient un numéro ARASAAC.
+export function migrateCell({ pictoId, ...cell }: Cell & { pictoId?: number | null }): Cell {
+  if (cell.image !== undefined || pictoId === undefined) return cell;
+  return { ...cell, image: pictoId === null ? null : arasaacUrl(pictoId) };
+}
+
+export function switchBank(cells: Cell[], from: string, to: string): Cell[] {
+  return cells.map((cell) => {
+    const kept = { ...cell.kept, [from]: { image: cell.image, checked: cell.checked } };
+    const back = kept[to];
+    const image = cell.label ? back?.image : null;
+    return { ...cell, image, checked: back?.checked ?? false, kept };
+  });
+}
 
 export const TEMPLATES: Record<string, string> = {
   Consignes: 'je\nlire\nécrire\nécouter\ndécouper\ncoller\ncolorier\nentourer\naide\nfini\nencore\nstop',
@@ -69,28 +89,12 @@ export const TEMPLATES: Record<string, string> = {
   Atelier: 'je\nvouloir\nprendre\ndonner\ncouper\ncoller\nciseaux\ncolle\npapier\nencore\naide\nfini',
 };
 
-export const pictoUrl = (id: number) =>
-  `https://api.arasaac.org/api/pictograms/${id}?download=false`;
-
-// ARASAAC répond 404 quand il n'y a aucun résultat.
-export async function searchPictos(word: string): Promise<number[]> {
-  const term = encodeURIComponent(word.trim().toLowerCase());
-  for (const mode of ['bestsearch', 'search']) {
-    const res = await fetch(`https://api.arasaac.org/v1/pictograms/fr/${mode}/${term}`);
-    if (res.status === 404) continue;
-    if (!res.ok) throw new Error(`ARASAAC ${res.status}`);
-    const data: { _id: number }[] = await res.json();
-    if (data.length > 0) return data.slice(0, 12).map((p) => p._id);
-  }
-  return [];
-}
-
 // Une ligne = une case, dans l'ordre. Une ligne vide laisse la case vide.
 // Les choix déjà faits pour un même mot sont conservés.
 export function cellsFromList(list: string, previous: Cell[]): Cell[] {
   return list.replace(/\n+$/, '').split('\n').map((line) => {
     const label = line.trim();
     const known = label ? previous.find((c) => c.label === label) : undefined;
-    return known ? { ...known } : { label, color: 'blanc', pictoId: label ? undefined : null };
+    return known ? { ...known } : { label, color: 'blanc', image: label ? undefined : null };
   });
 }
