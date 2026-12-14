@@ -35,6 +35,8 @@ body {
 .plai-wrap-narrow { max-width: 680px; }
 .plai-hdr { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .plai-hdr img { height: 36px; width: auto; margin-left: auto; }
+.plai-hdr { flex-wrap: wrap; }
+.plai-compte { font-size: 16px; color: var(--text2); overflow-wrap: anywhere; min-width: 0; }
 .plai-logo { font-size: 20px; font-weight: 600; }
 .plai-logo b { color: var(--accent); }
 .plai-logo { display: inline-flex; align-items: center; }

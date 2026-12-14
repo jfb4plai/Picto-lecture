@@ -132,6 +132,7 @@ export const Dashboard = () => {
   return (
     <div className="plai-wrap">
       <Header>
+        <span className="plai-compte">Connecté : {user?.email}</span>
         <button onClick={() => signOut()} className="plai-btn-ghost flex items-center">
           <LogOut className="w-4 h-4 mr-2" />
           Déconnexion
