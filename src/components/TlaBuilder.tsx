@@ -1,23 +1,31 @@
 import { useEffect, useState } from 'react';
+import { BANKS, BankId } from '../lib/banks';
+import { finder } from '../lib/consignes';
+import { ConsignesAdmin } from './ConsignesAdmin';
 import { createPortal } from 'react-dom';
 import { Printer, Search, X } from 'lucide-react';
 import {
   Cell, COLORS, MAX_COLS, MAX_ROWS, OrientationChoice, SHEET, TEMPLATES,
-  bestOrientation, cellsFromList, labelPt, parseGrid, pictoMm, pictoUrl, searchPictos,
+  bestOrientation, cellsFromList, labelPt, migrateCell, parseGrid, pictoMm, switchBank,
 } from '../lib/tla';
 
 const STORAGE_KEY = 'picto-tla';
 
 type Saved = {
   title: string; list: string; cells: Cell[]; footer: string;
-  rows: number; cols: number; orientation: OrientationChoice;
+  rows: number; cols: number; orientation: OrientationChoice; bank: BankId;
 };
 
 const load = (): Saved => {
-  const empty = { title: '', list: '', cells: [], footer: '', orientation: 'auto' as const };
+  const empty = { title: '', list: '', cells: [], footer: '', orientation: 'auto' as const, bank: 'arasaac' as const };
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    return { ...empty, ...stored, ...parseGrid(stored) };
+    const merged = { ...empty, ...stored, ...parseGrid(stored) };
+    return {
+      ...merged,
+      cells: merged.cells.map(migrateCell),
+      bank: merged.bank in BANKS ? merged.bank : 'arasaac',
+    };
   } catch {
     return { ...empty, ...parseGrid({}) };
   }
@@ -36,9 +44,10 @@ export const TlaBuilder = () => {
   const [orientationChoice, setOrientationChoice] = useState(saved.orientation);
   const [list, setList] = useState(saved.list);
   const [cells, setCells] = useState<Cell[]>(saved.cells);
+  const [bank, setBank] = useState<BankId>(saved.bank);
   const [selected, setSelected] = useState<number | null>(null);
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<number[]>([]);
+  const [results, setResults] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [footer, setFooter] = useState(saved.footer);
@@ -48,10 +57,11 @@ export const TlaBuilder = () => {
   const size = rows * cols;
   const visible: Cell[] = Array.from(
     { length: size },
-    (_, i) => cells[i] ?? { label: '', color: 'blanc', pictoId: null },
+    (_, i) => cells[i] ?? { label: '', color: 'blanc', image: null },
   );
   const toCheck = visible.filter((c) => c.label && !c.checked).length;
   const overflow = Math.max(0, cells.length - size);
+  const missing = visible.filter((c) => c.label && !c.image).length;
   const current = selected === null ? null : visible[selected];
   const longest = Math.max(1, ...visible.flatMap((c) => c.label.split(/\s+/).map((w) => w.length)));
   const orientation = orientationChoice === 'auto' ? bestOrientation(rows, cols, longest) : orientationChoice;
@@ -59,40 +69,53 @@ export const TlaBuilder = () => {
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(
-      { title, rows, cols, orientation: orientationChoice, list, cells, footer },
+      { title, rows, cols, orientation: orientationChoice, bank, list, cells, footer },
     ));
-  }, [title, rows, cols, orientationChoice, list, cells, footer]);
+  }, [title, rows, cols, orientationChoice, bank, list, cells, footer]);
 
   const patch = (index: number, change: Partial<Cell>) =>
     setCells((previous) =>
       Array.from(
         { length: Math.max(previous.length, index + 1) },
         (_, i): Cell => {
-          const cell = previous[i] ?? { label: '', color: 'blanc', pictoId: null };
+          const cell = previous[i] ?? { label: '', color: 'blanc', image: null };
           return i === index ? { ...cell, ...change } : cell;
         },
       ),
     );
 
-  const build = async () => {
+  const fill = async (next: Cell[], from: BankId) => {
     setBusy(true);
     setMessage('');
     setSelected(null);
-    const next = cellsFromList(list, cells);
+    // Affiché tout de suite : jamais d'images d'une banque sous le crédit d'une autre.
+    setCells(next.map((cell) => ({ ...cell })));
     let failed = false;
-    await Promise.all(
-      next.map(async (cell) => {
-        if (!cell.label || cell.pictoId !== undefined) return;
-        try {
-          cell.pictoId = (await searchPictos(cell.label))[0] ?? null;
-        } catch {
-          failed = true;
-        }
-      }),
-    );
+    try {
+      const find = await finder(from);
+      await Promise.all(
+        next.map(async (cell) => {
+          // Une case restée vide est recherchée à nouveau, sauf si l'enseignant l'a voulue ainsi.
+          if (!cell.label || cell.image || (cell.image === null && cell.checked)) return;
+          try {
+            cell.image = (await find(cell.label)).best;
+          } catch {
+            failed = true;
+          }
+        }),
+      );
+    } catch {
+      failed = true;
+    }
     setCells(next);
-    if (failed) setMessage('ARASAAC ne répond pas pour certains mots. Relancez « Remplir la grille ».');
+    if (failed) setMessage(`${BANKS[from].name} ne répond pas pour certains mots. Relancez « Remplir la grille ».`);
     setBusy(false);
+  };
+
+  const changeBank = (next: BankId) => {
+    setBank(next);
+    setResults([]);
+    if (cells.length > 0) fill(switchBank(cells, bank, next), next);
   };
 
   const search = async (word: string) => {
@@ -100,11 +123,11 @@ export const TlaBuilder = () => {
     setMessage('');
     if (!word.trim()) return;
     try {
-      const ids = await searchPictos(word);
-      setResults(ids);
-      if (ids.length === 0) setMessage('Aucun pictogramme. Essayez un synonyme ou l’infinitif.');
+      const { images } = await (await finder(bank))(word);
+      setResults(images);
+      if (images.length === 0) setMessage(`Aucun pictogramme dans ${BANKS[bank].name}. Essayez un synonyme ou l’infinitif.`);
     } catch {
-      setMessage('ARASAAC ne répond pas. Réessayez.');
+      setMessage(`${BANKS[bank].name} ne répond pas. Réessayez.`);
     }
   };
 
@@ -128,7 +151,7 @@ export const TlaBuilder = () => {
             'aria-label': `Case ${i + 1} : ${cell.label || 'vide'}`,
           })}
         >
-          {cell.pictoId ? <img src={pictoUrl(cell.pictoId)} alt="" /> : <span className="tla-noimg" />}
+          {cell.image ? <img src={cell.image} alt="" /> : <span className="tla-noimg" />}
           <span className="tla-label">{cell.label}</span>
           {onClick && cell.label && !cell.checked && <span className="tla-flag">à vérifier</span>}
         </Tag>
@@ -146,6 +169,17 @@ export const TlaBuilder = () => {
         <h2 className="font-semibold text-xl">Tableau de langage assisté</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-4">
+            <div>
+              <label className="plai-label" htmlFor="tla-bank">Banque d’images du tableau</label>
+              <select id="tla-bank" className="plai-input" value={bank} disabled={busy}
+                onChange={(e) => changeBank(e.target.value as BankId)}>
+                {Object.entries(BANKS).map(([id, b]) => <option key={id} value={id}>{b.name}</option>)}
+              </select>
+              <p className="tla-help">
+                {BANKS[bank].help} Une seule banque par tableau, pour garder le même style. Changer de banque
+                remplace les images ; vos choix sont retrouvés si vous revenez à la précédente.
+              </p>
+            </div>
             <div>
               <label className="plai-label" htmlFor="tla-title">Titre du tableau</label>
               <input id="tla-title" className="plai-input" value={title}
@@ -212,7 +246,7 @@ export const TlaBuilder = () => {
             </p>
           </div>
         </div>
-        <button type="button" className="plai-btn" onClick={build} disabled={busy || !list.trim()}>
+        <button type="button" className="plai-btn" onClick={() => fill(cellsFromList(list, cells), bank)} disabled={busy || !list.trim()}>
           {busy ? 'Recherche des pictogrammes...' : 'Remplir la grille'}
         </button>
         {overflow > 0 && (
@@ -227,8 +261,9 @@ export const TlaBuilder = () => {
             <p>
               Cliquez sur une case pour choisir le pictogramme et la couleur.
               {toCheck > 0 && <strong> {toCheck} case(s) à vérifier.</strong>}
+              {!busy && missing > 0 && <strong> {missing} mot(s) sans image dans {BANKS[bank].name}.</strong>}
             </p>
-            <button type="button" className="plai-btn flex items-center gap-2" onClick={() => window.print()}>
+            <button type="button" className="plai-btn flex items-center gap-2" disabled={busy} onClick={() => window.print()}>
               <Printer className="w-4 h-4" /> Imprimer ou enregistrer en PDF
             </button>
           </div>
@@ -272,13 +307,13 @@ export const TlaBuilder = () => {
                     <Search className="w-4 h-4" />
                   </button>
                 </div>
-                <p className="tla-help">Recherche en français dans ARASAAC. Cliquez sur une image pour la retenir.</p>
+                <p className="tla-help">Recherche en français dans {BANKS[bank].name}. Cliquez sur une image pour la retenir.</p>
                 <div className="flex flex-wrap gap-2">
-                  {results.map((id) => (
-                    <button key={id} type="button" className="border rounded p-1"
-                      aria-label={`Choisir le pictogramme ${id}`}
-                      onClick={() => patch(selected, { pictoId: id, checked: true })}>
-                      <img src={pictoUrl(id)} alt="" className="w-16 h-16" />
+                  {results.map((url, n) => (
+                    <button key={url} type="button" className="border rounded p-1 bg-white"
+                      aria-label={`Choisir le pictogramme ${n + 1}`}
+                      onClick={() => patch(selected, { image: url, checked: true })}>
+                      <img src={url} alt="" className="w-16 h-16 object-contain" />
                     </button>
                   ))}
                 </div>
@@ -301,7 +336,7 @@ export const TlaBuilder = () => {
                 <button type="button" className="plai-btn" onClick={() => { patch(selected, { checked: true }); setSelected(null); }}>
                   Case vérifiée
                 </button>
-                <button type="button" className="plai-btn-ghost" onClick={() => patch(selected, { pictoId: null })}>
+                <button type="button" className="plai-btn-ghost" onClick={() => patch(selected, { image: null, checked: true })}>
                   Sans pictogramme
                 </button>
               </div>
@@ -309,6 +344,8 @@ export const TlaBuilder = () => {
           )}
         </div>
       )}
+
+      <ConsignesAdmin />
 
       {createPortal(
         <div
@@ -329,7 +366,7 @@ export const TlaBuilder = () => {
             <span>{footer}</span>
             <span>{date && date.split('-').reverse().join('/')}</span>
           </div>
-          <p>Pictogrammes : Sergio Palao, ARASAAC (arasaac.org), propriété du Gouvernement d’Aragon, CC BY-NC-SA.</p>
+          <p>{BANKS[bank].credit}</p>
         </div>,
         document.body,
       )}
