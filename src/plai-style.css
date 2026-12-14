@@ -203,7 +203,7 @@ textarea.plai-input { resize: vertical; }
   body:has(> .tla-print) > #root { display: none; }
   .tla-print {
     display: flex; flex-direction: column; gap: 3mm;
-    width: 277mm; height: 188mm; overflow: hidden;
+    overflow: hidden;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
   .tla-print-head { display: flex; align-items: center; gap: 5mm; }
@@ -211,7 +211,7 @@ textarea.plai-input { resize: vertical; }
   .tla-print-foot { display: flex; justify-content: space-between; gap: 5mm; font-size: 11pt; line-height: 1.2; }
   .tla-print h1 { font-size: 18pt; line-height: 1.2; }
   .tla-print .tla-grid { flex: 1; min-height: 0; gap: 2mm; }
-  .tla-print .tla-label { font-size: 14pt; line-height: 1.2; }
+  .tla-print .tla-label { font-size: var(--tla-label, 14pt); line-height: 1.2; }
   .tla-print p { font-size: 7pt; }
-  @page { size: A4 landscape; margin: 10mm; }
+  .tla-print .tla-cell { padding: 1.5mm; }
 }

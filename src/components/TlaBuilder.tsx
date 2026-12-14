@@ -1,18 +1,25 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer, Search, X } from 'lucide-react';
-import { Cell, COLORS, GRIDS, TEMPLATES, cellsFromList, pictoUrl, searchPictos } from '../lib/tla';
+import {
+  Cell, COLORS, MAX_COLS, MAX_ROWS, OrientationChoice, SHEET, TEMPLATES,
+  bestOrientation, cellsFromList, labelPt, parseGrid, pictoMm, pictoUrl, searchPictos,
+} from '../lib/tla';
 
 const STORAGE_KEY = 'picto-tla';
 
-type Saved = { title: string; gridId: string; list: string; cells: Cell[]; footer: string };
+type Saved = {
+  title: string; list: string; cells: Cell[]; footer: string;
+  rows: number; cols: number; orientation: OrientationChoice;
+};
 
 const load = (): Saved => {
-  const empty = { title: '', gridId: '3x4', list: '', cells: [], footer: '' };
+  const empty = { title: '', list: '', cells: [], footer: '', orientation: 'auto' as const };
   try {
-    return { ...empty, ...JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') };
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+    return { ...empty, ...stored, ...parseGrid(stored) };
   } catch {
-    return empty;
+    return { ...empty, ...parseGrid({}) };
   }
 };
 
@@ -24,7 +31,9 @@ const colorOf = (id: string) => COLORS.find((c) => c.id === id)?.value ?? '#ffff
 export const TlaBuilder = () => {
   const [saved] = useState(load);
   const [title, setTitle] = useState(saved.title);
-  const [gridId, setGridId] = useState(saved.gridId);
+  const [rows, setRows] = useState(saved.rows);
+  const [cols, setCols] = useState(saved.cols);
+  const [orientationChoice, setOrientationChoice] = useState(saved.orientation);
   const [list, setList] = useState(saved.list);
   const [cells, setCells] = useState<Cell[]>(saved.cells);
   const [selected, setSelected] = useState<number | null>(null);
@@ -36,8 +45,7 @@ export const TlaBuilder = () => {
   // Non mémorisée : chaque nouvelle visite repart de la date du jour.
   const [date, setDate] = useState(today);
 
-  const grid = GRIDS.find((g) => g.id === gridId) ?? GRIDS[0];
-  const size = grid.rows * grid.cols;
+  const size = rows * cols;
   const visible: Cell[] = Array.from(
     { length: size },
     (_, i) => cells[i] ?? { label: '', color: 'blanc', pictoId: null },
@@ -45,10 +53,15 @@ export const TlaBuilder = () => {
   const toCheck = visible.filter((c) => c.label && !c.checked).length;
   const overflow = Math.max(0, cells.length - size);
   const current = selected === null ? null : visible[selected];
+  const longest = Math.max(1, ...visible.flatMap((c) => c.label.split(/\s+/).map((w) => w.length)));
+  const orientation = orientationChoice === 'auto' ? bestOrientation(rows, cols, longest) : orientationChoice;
+  const picto = pictoMm(rows, cols, orientation, longest);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ title, gridId, list, cells, footer }));
-  }, [title, gridId, list, cells, footer]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(
+      { title, rows, cols, orientation: orientationChoice, list, cells, footer },
+    ));
+  }, [title, rows, cols, orientationChoice, list, cells, footer]);
 
   const patch = (index: number, change: Partial<Cell>) =>
     setCells((previous) =>
@@ -123,8 +136,8 @@ export const TlaBuilder = () => {
     });
 
   const gridStyle = {
-    gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
-    gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
+    gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+    gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
   };
 
   return (
@@ -140,14 +153,38 @@ export const TlaBuilder = () => {
               <p className="tla-help">Imprimé en haut de la page.</p>
             </div>
             <div>
-              <label className="plai-label" htmlFor="tla-grid">Grille (lignes × colonnes)</label>
-              <select id="tla-grid" className="plai-input" value={gridId}
-                onChange={(e) => { setGridId(e.target.value); setSelected(null); }}>
-                {GRIDS.map((g) => (
-                  <option key={g.id} value={g.id}>{`${g.rows} × ${g.cols} (${g.rows * g.cols} cases)`}</option>
-                ))}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="plai-label" htmlFor="tla-cols">Pictos par ligne</label>
+                  <select id="tla-cols" className="plai-input" value={cols}
+                    onChange={(e) => { setCols(Number(e.target.value)); setSelected(null); }}>
+                    {Array.from({ length: MAX_COLS }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="plai-label" htmlFor="tla-rows">Nombre de lignes</label>
+                  <select id="tla-rows" className="plai-input" value={rows}
+                    onChange={(e) => { setRows(Number(e.target.value)); setSelected(null); }}>
+                    {Array.from({ length: MAX_ROWS }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+                  </select>
+                </div>
+              </div>
+              <p className="tla-help">
+                {size} case(s). Moins de cases : pictogrammes plus grands. Changer le nombre par ligne
+                déplace les mots, dans l’ordre de la liste.
+              </p>
+            </div>
+            <div>
+              <label className="plai-label" htmlFor="tla-orientation">Orientation de la page</label>
+              <select id="tla-orientation" className="plai-input" value={orientationChoice}
+                onChange={(e) => setOrientationChoice(e.target.value as OrientationChoice)}>
+                <option value="auto">Automatique (pictos les plus grands)</option>
+                <option value="portrait">Portrait</option>
+                <option value="paysage">Paysage</option>
               </select>
-              <p className="tla-help">Moins de cases : pictogrammes plus grands.</p>
+              <p className="tla-help">
+                Impression en {orientation} : pictogrammes d’environ {picto} mm de côté.
+              </p>
             </div>
             <div>
               <span className="plai-label">Partir d’un modèle</span>
@@ -274,7 +311,15 @@ export const TlaBuilder = () => {
       )}
 
       {createPortal(
-        <div className="tla-print">
+        <div
+          className="tla-print"
+          style={{
+            width: `${SHEET[orientation].width}mm`,
+            height: `${SHEET[orientation].height}mm`,
+            ['--tla-label' as string]: `${labelPt(cols, orientation, longest)}pt`,
+          }}
+        >
+          <style>{`@page { size: A4 ${orientation === 'portrait' ? 'portrait' : 'landscape'}; margin: 10mm; }`}</style>
           <div className="tla-print-head">
             <img src="/plai-logo.jpg" alt="PLAI" />
             <h1>{title}</h1>
