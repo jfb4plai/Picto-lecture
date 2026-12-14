@@ -1,8 +1,50 @@
-export const GRIDS = [
-  { id: '3x4', rows: 3, cols: 4 },
-  { id: '4x5', rows: 4, cols: 5 },
-  { id: '4x6', rows: 4, cols: 6 },
-];
+export const MAX_ROWS = 8;
+export const MAX_COLS = 6;
+
+export type Orientation = 'portrait' | 'paysage';
+export type OrientationChoice = 'auto' | Orientation;
+
+// Zone imprimable d'une page A4 avec 10 mm de marge, en mm.
+export const SHEET = {
+  paysage: { width: 277, height: 188 },
+  portrait: { width: 190, height: 275 },
+};
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const PT_TO_MM = 0.353;
+
+// Accepte aussi les tableaux mémorisés avec l'ancien choix « 3x4 ».
+export function parseGrid(saved: { rows?: number; cols?: number; gridId?: string }) {
+  const [oldRows, oldCols] = (saved.gridId ?? '').split('x').map(Number);
+  return {
+    rows: clamp(saved.rows ?? (oldRows || 3), 1, MAX_ROWS),
+    cols: clamp(saved.cols ?? (oldCols || 4), 1, MAX_COLS),
+  };
+}
+
+// Corps du mot imprimé : réduit pour que le plus long mot tienne dans la case (9 à 14 pt).
+export function labelPt(cols: number, orientation: Orientation, longest: number): number {
+  const cell = (SHEET[orientation].width - 2 * (cols - 1)) / cols - 4;
+  // 0.55 : largeur moyenne d'un caractère gras, en proportion du corps.
+  return clamp(Math.floor(cell / (Math.max(longest, 1) * 0.55 * PT_TO_MM)), 9, 14);
+}
+
+// Côté approximatif du pictogramme imprimé, en mm.
+export function pictoMm(rows: number, cols: number, orientation: Orientation, longest = 8): number {
+  const { width, height } = SHEET[orientation];
+  const cellWidth = (width - 2 * (cols - 1)) / cols;
+  // 31 mm : en-tête, pied de page, crédit et espacements.
+  const cellHeight = (height - 31 - 2 * (rows - 1)) / rows;
+  const label = labelPt(cols, orientation, longest) * PT_TO_MM * 1.2;
+  return Math.round(Math.min(cellWidth - 3.5, cellHeight - 3.5 - label));
+}
+
+// Le paysage reste le choix par défaut : le portrait doit apporter au moins 10 %.
+export function bestOrientation(rows: number, cols: number, longest = 8): Orientation {
+  return pictoMm(rows, cols, 'portrait', longest) > pictoMm(rows, cols, 'paysage', longest) * 1.1
+    ? 'portrait'
+    : 'paysage';
+}
 
 export const COLORS = [
   { id: 'blanc', name: 'Autre', value: '#ffffff' },
