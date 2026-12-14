@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { BANKS, BankId } from '../lib/banks';
 import { finder } from '../lib/consignes';
+import { speak } from '../lib/voice';
 import { ConsignesAdmin } from './ConsignesAdmin';
 import { createPortal } from 'react-dom';
-import { Printer, Search, X } from 'lucide-react';
+import { Printer, Search, Volume2, X } from 'lucide-react';
 import {
   Cell, COLORS, MAX_COLS, MAX_ROWS, OrientationChoice, SHEET, TEMPLATES,
   bestOrientation, cellsFromList, labelPt, migrateCell, parseGrid, pictoMm, switchBank,
@@ -50,6 +51,7 @@ export const TlaBuilder = () => {
   const [results, setResults] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
   const [footer, setFooter] = useState(saved.footer);
   // Non mémorisée : chaque nouvelle visite repart de la date du jour.
   const [date, setDate] = useState(today);
@@ -131,7 +133,17 @@ export const TlaBuilder = () => {
     }
   };
 
+  const listen = async (text: string) => {
+    setVoiceError('');
+    try {
+      await speak(text);
+    } catch (error) {
+      setVoiceError((error as Error).message);
+    }
+  };
+
   const open = (index: number) => {
+    setVoiceError('');
     setSelected(index);
     setQuery(visible[index].label);
     search(visible[index].label);
@@ -294,8 +306,27 @@ export const TlaBuilder = () => {
               <div>
                 <label className="plai-label" htmlFor="tla-cell-label">Mot écrit dans la case</label>
                 <input id="tla-cell-label" className="plai-input" value={current.label} placeholder="couper"
-                  onChange={(e) => patch(selected, { label: e.target.value })} />
+                  onChange={(e) => patch(selected, { label: e.target.value, speech: undefined })} />
                 <p className="tla-help">Votre formulation. Le pictogramme ne change pas.</p>
+              </div>
+              <div>
+                <label className="plai-label" htmlFor="tla-speech">Prononciation</label>
+                <div className="flex gap-2">
+                  <input id="tla-speech" className="plai-input" maxLength={100} placeholder="fisse"
+                    value={current.speech ?? current.label}
+                    onChange={(e) => patch(selected, { speech: e.target.value })}
+                    onKeyDown={(e) => e.key === 'Enter' && listen(current.speech || current.label)} />
+                  <button type="button" className="plai-btn flex items-center gap-2"
+                    disabled={!(current.speech || current.label).trim()}
+                    onClick={() => listen(current.speech || current.label)}>
+                    <Volume2 className="w-4 h-4" /> Écouter
+                  </button>
+                </div>
+                <p className="tla-help">
+                  Ce que lit la voix Charline. Si le mot est mal prononcé, écrivez-le comme il se dit
+                  (« fisse » pour « fils »). Le texte sous l’image ne change pas. Pas de nom d’élève.
+                </p>
+                {voiceError && <p className="plai-error" role="alert">{voiceError}</p>}
               </div>
               <div>
                 <label className="plai-label" htmlFor="tla-search">Chercher un autre pictogramme</label>
