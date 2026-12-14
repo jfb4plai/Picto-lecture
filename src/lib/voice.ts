@@ -1,7 +1,6 @@
 import { supabase } from './supabase';
+import type { Speed } from './tla';
 
-export const SPEEDS = [100, 75, 50] as const;
-export type Speed = (typeof SPEEDS)[number];
 
 const cache = new Map<string, ArrayBuffer>();
 let context: AudioContext | null = null;
