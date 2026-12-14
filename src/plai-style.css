@@ -37,6 +37,8 @@ body {
 .plai-hdr img { height: 36px; width: auto; margin-left: auto; }
 .plai-logo { font-size: 20px; font-weight: 600; }
 .plai-logo b { color: var(--accent); }
+.plai-logo { display: inline-flex; align-items: center; }
+.plai-hdr .plai-logo img { width: 36px; height: 36px; margin: 0 8px 0 0; }
 .plai-pill { display: inline-block; background: #E1F5EE; color: #085041; border: 1px solid #9FE1CB; border-radius: 999px; padding: 4px 14px; font-weight: 600; margin-bottom: 14px; }
 .plai-h1 { font-size: 28px; line-height: 1.2; margin-bottom: 10px; }
 .plai-h1 b { color: var(--accent); }
