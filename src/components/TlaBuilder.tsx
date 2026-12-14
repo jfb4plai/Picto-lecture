@@ -3,8 +3,9 @@ import { BANKS, BankId } from '../lib/banks';
 import { finder } from '../lib/consignes';
 import { SPEEDS, Speed, speak } from '../lib/voice';
 import { ConsignesAdmin } from './ConsignesAdmin';
+import { TabletBoard } from './TabletBoard';
 import { createPortal } from 'react-dom';
-import { Printer, Search, Volume2, X } from 'lucide-react';
+import { Printer, Search, Tablet, Volume2, X } from 'lucide-react';
 import {
   Cell, COLORS, MAX_COLS, MAX_ROWS, OrientationChoice, SHEET, TEMPLATES,
   bestOrientation, cellsFromList, labelPt, migrateCell, parseGrid, pictoMm, switchBank,
@@ -53,6 +54,7 @@ export const TlaBuilder = () => {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [voiceError, setVoiceError] = useState('');
+  const [tablet, setTablet] = useState(false);
   const [speed, setSpeed] = useState<Speed>(saved.speed);
   const [footer, setFooter] = useState(saved.footer);
   // Non mémorisée : chaque nouvelle visite repart de la date du jour.
@@ -277,9 +279,19 @@ export const TlaBuilder = () => {
               {toCheck > 0 && <strong> {toCheck} case(s) à vérifier.</strong>}
               {!busy && missing > 0 && <strong> {missing} mot(s) sans image dans {BANKS[bank].name}.</strong>}
             </p>
-            <button type="button" className="plai-btn flex items-center gap-2" disabled={busy} onClick={() => window.print()}>
-              <Printer className="w-4 h-4" /> Imprimer ou enregistrer en PDF
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="plai-btn-ghost flex items-center gap-2" disabled={busy}
+                onClick={() => setTablet(true)}>
+                <Tablet className="w-4 h-4" /> Mode tablette
+              </button>
+              <button type="button" className="plai-btn flex items-center gap-2" disabled={busy} onClick={() => window.print()}>
+                <Printer className="w-4 h-4" /> Imprimer ou enregistrer en PDF
+              </button>
+            </div>
+            <p className="tla-help w-full">
+              Mode tablette, facultatif : le tableau en plein écran, chaque case touchée est lue par Charline.
+              Pour quitter, touchez deux fois « Quitter ».
+            </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2">
@@ -385,6 +397,11 @@ export const TlaBuilder = () => {
       )}
 
       <ConsignesAdmin />
+
+      {tablet && (
+        <TabletBoard title={title} cells={visible} rows={rows} cols={cols} speed={speed}
+          onClose={() => setTablet(false)} />
+      )}
 
       {createPortal(
         <div
