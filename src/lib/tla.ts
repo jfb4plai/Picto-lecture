@@ -1,11 +1,14 @@
 // Extension explicite : le fichier est aussi chargé tel quel par les tests Node.
-import { arasaacUrl } from './banks.ts';
+import { BANKS, type BankId, arasaacUrl } from './banks.ts';
 
 export const MAX_ROWS = 8;
 export const MAX_COLS = 6;
 
 export type Orientation = 'portrait' | 'paysage';
 export type OrientationChoice = 'auto' | Orientation;
+
+export const SPEEDS = [100, 75, 50] as const;
+export type Speed = (typeof SPEEDS)[number];
 
 // Zone imprimable d'une page A4 avec 10 mm de marge, en mm.
 export const SHEET = {
@@ -99,4 +102,26 @@ export function cellsFromList(list: string, previous: Cell[]): Cell[] {
     const known = label ? previous.find((c) => c.label === label) : undefined;
     return known ? { ...known } : { label, color: 'blanc', image: label ? undefined : null };
   });
+}
+
+export type Board = {
+  title: string; list: string; cells: Cell[]; footer: string;
+  rows: number; cols: number; orientation: OrientationChoice; bank: BankId; speed: Speed;
+};
+
+// Sert au tableau gardé dans le navigateur comme à ceux du compte : rien n'est repris sans contrôle.
+export function readBoard(stored: unknown): Board {
+  const s = (stored ?? {}) as Partial<Board> & { gridId?: string };
+  const text = (value: unknown) => (typeof value === 'string' ? value : '');
+  return {
+    title: text(s.title),
+    list: text(s.list),
+    // Même ordre des champs que dans l'écran : la comparaison « enregistré ou non » en dépend.
+    cells: Array.isArray(s.cells) ? s.cells.map(migrateCell) : [],
+    footer: text(s.footer),
+    ...parseGrid(s),
+    orientation: s.orientation === 'portrait' || s.orientation === 'paysage' ? s.orientation : 'auto',
+    bank: s.bank && s.bank in BANKS ? s.bank : 'arasaac',
+    speed: SPEEDS.find((v) => v === s.speed) ?? 100,
+  };
 }

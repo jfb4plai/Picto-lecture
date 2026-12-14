@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Cell, COLORS } from '../lib/tla';
-import { Speed, speak } from '../lib/voice';
+import { Cell, COLORS, Speed } from '../lib/tla';
+import { speak } from '../lib/voice';
 
 type Props = { title: string; cells: Cell[]; rows: number; cols: number; speed: Speed; onClose: () => void };
 

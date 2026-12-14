@@ -1,36 +1,24 @@
 import { useEffect, useState } from 'react';
 import { BANKS, BankId } from '../lib/banks';
 import { finder } from '../lib/consignes';
-import { SPEEDS, Speed, speak } from '../lib/voice';
+import { speak } from '../lib/voice';
 import { ConsignesAdmin } from './ConsignesAdmin';
 import { TabletBoard } from './TabletBoard';
+import { MyBoards } from './MyBoards';
 import { createPortal } from 'react-dom';
 import { Printer, Search, Tablet, Volume2, X } from 'lucide-react';
 import {
-  Cell, COLORS, MAX_COLS, MAX_ROWS, OrientationChoice, SHEET, TEMPLATES,
-  bestOrientation, cellsFromList, labelPt, migrateCell, parseGrid, pictoMm, switchBank,
+  Board, Cell, COLORS, MAX_COLS, MAX_ROWS, OrientationChoice, SHEET, SPEEDS, Speed, TEMPLATES,
+  bestOrientation, cellsFromList, labelPt, pictoMm, readBoard, switchBank,
 } from '../lib/tla';
 
 const STORAGE_KEY = 'picto-tla';
 
-type Saved = {
-  title: string; list: string; cells: Cell[]; footer: string;
-  rows: number; cols: number; orientation: OrientationChoice; bank: BankId; speed: Speed;
-};
-
-const load = (): Saved => {
-  const empty = { title: '', list: '', cells: [], footer: '', orientation: 'auto' as const, bank: 'arasaac' as const, speed: 100 as const };
+const load = (): Board => {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    const merged = { ...empty, ...stored, ...parseGrid(stored) };
-    return {
-      ...merged,
-      cells: merged.cells.map(migrateCell),
-      bank: merged.bank in BANKS ? merged.bank : 'arasaac',
-      speed: SPEEDS.includes(merged.speed) ? merged.speed : 100,
-    };
+    return readBoard(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}'));
   } catch {
-    return { ...empty, ...parseGrid({}) };
+    return readBoard({});
   }
 };
 
@@ -73,11 +61,26 @@ export const TlaBuilder = () => {
   const orientation = orientationChoice === 'auto' ? bestOrientation(rows, cols, longest) : orientationChoice;
   const picto = pictoMm(rows, cols, orientation, longest);
 
+  const board: Board = { title, list, cells, footer, rows, cols, orientation: orientationChoice, bank, speed };
+
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(
-      { title, rows, cols, orientation: orientationChoice, bank, speed, list, cells, footer },
-    ));
-  }, [title, rows, cols, orientationChoice, bank, speed, list, cells, footer]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
+  });
+
+  const showBoard = (next: Board) => {
+    setTitle(next.title);
+    setRows(next.rows);
+    setCols(next.cols);
+    setOrientationChoice(next.orientation);
+    setBank(next.bank);
+    setSpeed(next.speed);
+    setList(next.list);
+    setCells(next.cells);
+    setFooter(next.footer);
+    setSelected(null);
+    setResults([]);
+    setMessage('');
+  };
 
   const patch = (index: number, change: Partial<Cell>) =>
     setCells((previous) =>
@@ -181,6 +184,8 @@ export const TlaBuilder = () => {
 
   return (
     <div className="space-y-4">
+      <MyBoards board={board} busy={busy} onOpen={showBoard} />
+
       <div className="plai-card space-y-4">
         <h2 className="font-semibold text-xl">Tableau de langage assisté</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -198,7 +203,7 @@ export const TlaBuilder = () => {
             </div>
             <div>
               <label className="plai-label" htmlFor="tla-title">Titre du tableau</label>
-              <input id="tla-title" className="plai-input" value={title}
+              <input id="tla-title" className="plai-input" value={title} maxLength={120}
                 onChange={(e) => setTitle(e.target.value)} placeholder="Atelier cuisine du mardi" />
               <p className="tla-help">Imprimé en haut de la page.</p>
             </div>
