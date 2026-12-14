@@ -1,0 +1,34 @@
+import { supabase } from './supabase';
+
+const cache = new Map<string, ArrayBuffer>();
+let context: AudioContext | null = null;
+let playing: AudioBufferSourceNode | null = null;
+
+export async function speak(text: string): Promise<void> {
+  // Activé dès le clic, avant tout « await » : sans cela l'iPad reste muet.
+  context ??= new AudioContext();
+  const ready = context.resume();
+
+  let audio = cache.get(text);
+  if (!audio) {
+    const { data } = await supabase.auth.getSession();
+    const res = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token}` },
+      body: JSON.stringify({ text }),
+    });
+    if (res.status === 503) throw new Error('La voix n’est pas encore configurée (clé Azure manquante).');
+    if (res.status === 401) throw new Error('Session expirée : reconnectez-vous.');
+    if (!res.ok) throw new Error('La voix ne répond pas. Réessayez.');
+    audio = await res.arrayBuffer();
+    cache.set(text, audio);
+  }
+  await ready;
+  const source = context.createBufferSource();
+  // decodeAudioData vide le tampon reçu : on lui donne une copie.
+  source.buffer = await context.decodeAudioData(audio.slice(0));
+  source.connect(context.destination);
+  playing?.stop();
+  playing = source;
+  source.start();
+}

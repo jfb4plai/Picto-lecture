@@ -63,6 +63,8 @@ type Choice = { image?: string | null; checked?: boolean };
 export type Cell = Choice & {
   label: string;
   color: string;
+  // Ce que la voix lit, quand ce n'est pas le mot écrit (« fisse » pour « fils »).
+  speech?: string;
   // image undefined : pas encore cherché ; null : case sans pictogramme
   // kept : choix faits dans les autres banques, retrouvés si on y revient.
   kept?: Record<string, Choice>;
