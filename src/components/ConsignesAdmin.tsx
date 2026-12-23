@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { normalizeWord, wordFromFile } from '../lib/banks';
+import { normalizeWord, parseFileName } from '../lib/banks';
 import { OwnImage, isAdmin, listImages, publishImage, removeImage } from '../lib/consignes';
 
-type Pending = { file: File; word: string; preview: string };
+type Pending = { file: File; word: string; category: string; preview: string };
 
 export const ConsignesAdmin = () => {
   const [admin, setAdmin] = useState(false);
@@ -31,7 +31,7 @@ export const ConsignesAdmin = () => {
     const failed: Pending[] = [];
     for (const item of pending) {
       try {
-        await publishImage(item.file, item.word);
+        await publishImage(item.file, item.word, item.category);
       } catch {
         failed.push(item);
       }
@@ -65,13 +65,14 @@ export const ConsignesAdmin = () => {
             className="plai-input" disabled={busy}
             onChange={(e) => {
               const files = Array.from(e.target.files ?? []);
-              setPending(files.map((file) => ({ file, word: wordFromFile(file.name), preview: URL.createObjectURL(file) })));
+              setPending(files.map((file) => ({ file, ...parseFileName(file.name), preview: URL.createObjectURL(file) })));
               setChecked(false);
               setMessage('');
               e.target.value = '';
             }} />
           <p className="tla-help">
-            PNG, JPEG, WebP ou SVG, carré sur fond blanc. Le nom du fichier propose le mot : « découper.png ».
+            PNG, JPEG, WebP ou SVG, carré sur fond blanc. Le nom du fichier propose le mot : « découper.png », ou la catégorie et le mot :
+            « Verbes__découper.png ».
             Jamais de photo d’élève : les images sont accessibles à toute personne qui a leur adresse.
           </p>
         </div>
@@ -89,6 +90,11 @@ export const ConsignesAdmin = () => {
                   ? 'Ce mot existe déjà : l’ancienne image sera remplacée.'
                   : 'Les enseignants trouvent l’image en écrivant exactement ce mot dans leur liste.'}
               </p>
+              <label className="plai-label mt-2" htmlFor={`consignes-category-${n}`}>Catégorie</label>
+              <input id={`consignes-category-${n}`} className="plai-input" value={item.category} maxLength={60}
+                placeholder="Horaire - Rituels" disabled={busy}
+                onChange={(e) => setPending(pending.map((p, i) => (i === n ? { ...p, category: e.target.value } : p)))} />
+              <p className="tla-help">Range l’image dans la liste de la ligne du temps. Laissez vide si aucune.</p>
             </div>
           </div>
         ))}

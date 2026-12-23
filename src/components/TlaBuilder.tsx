@@ -133,7 +133,7 @@ export const TlaBuilder = () => {
     if (!word.trim()) return;
     try {
       const { images } = await (await finder(bank))(word);
-      setResults(images);
+      setResults(images.slice(0, 24));
       if (images.length === 0) setMessage(`Aucun pictogramme dans ${BANKS[bank].name}. Essayez un synonyme ou l’infinitif.`);
     } catch {
       setMessage(`${BANKS[bank].name} ne répond pas. Réessayez.`);
