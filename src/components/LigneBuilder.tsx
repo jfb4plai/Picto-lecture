@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, ChevronRight, Printer, Volume2, X } from 'lucide
 import { normalizeWord } from '../lib/banks';
 import { OwnImage, listImages } from '../lib/consignes';
 import {
-  Format, Line, MAX_FOOTER, MAX_LABEL, MAX_STEPS, MAX_TITLE, Step, TEMPLATES, fromTemplate, moveStep, placeImage, readLine,
+  Format, Line, MAX_FOOTER, MAX_LABEL, MAX_STEPS, MAX_TITLE, Step, TEMPLATES, fromTemplate, moveStep, placeImage, printBlocker, readLine,
 } from '../lib/ligne';
 import { speak } from '../lib/voice';
 import { LignePrint, StepImage } from './LignePrint';
@@ -55,6 +55,7 @@ export const LigneBuilder = () => {
     (!category || (i.category ?? NONE) === category) && (!wanted || normalizeWord(i.word).includes(wanted)));
   const full = line.steps.length >= MAX_STEPS && line.steps.every((s) => s.image || s.name);
   const toCheck = line.steps.filter((s) => !s.checked).length;
+  const blocker = printBlocker(line.steps);
 
   const start = (name: string) => {
     if (line.steps.length > 0 && !confirm('Remplacer les étapes de la ligne affichée ?')) return;
@@ -219,11 +220,11 @@ export const LigneBuilder = () => {
             <p className="tla-help">Date du jour par défaut. Effacez-la pour ne rien imprimer.</p>
           </div>
         </div>
-        <button type="button" className="plai-btn flex items-center gap-2" disabled={line.steps.length < 2}
+        <button type="button" className="plai-btn flex items-center gap-2" disabled={blocker !== null}
           onClick={() => window.print()}>
           <Printer className="w-4 h-4" /> Imprimer ou enregistrer en PDF
         </button>
-        {line.steps.length < 2 && <p className="tla-help">Il faut au moins 2 étapes.</p>}
+        {blocker && <p className="tla-help">{blocker}</p>}
       </div>
 
       <LignePrint line={line} date={date} />

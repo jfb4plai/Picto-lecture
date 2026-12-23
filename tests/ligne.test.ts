@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chunk, fromTemplate, layout, moveStep, placeImage, readLine } from '../src/lib/ligne.ts';
+import { chunk, fromTemplate, layout, moveStep, placeImage, printBlocker, readLine } from '../src/lib/ligne.ts';
 
 test('tailles : 5 par ligne, 90 mm au plus', () => {
   assert.deepEqual(layout(5, 'bande'), { perRow: 5, side: 47, rowsPerPage: 2, cardRowsPerPage: 3 });
@@ -54,4 +54,11 @@ test('changer l’image : les mots de l’enseignant restent, le mot prérempli 
 test('ligne complète : rien n’est ajouté', () => {
   const full = readLine({ steps: Array(15).fill({ name: 'a', image: 'u' }) }).steps;
   assert.equal(placeImage(full, { word: 'b', url: 'v' }, null).length, 15);
+});
+
+test('impression : refusée tant qu’un mot n’est pas confirmé', () => {
+  const step = { name: 'a', label: 'a', image: 'u', checked: true };
+  assert.equal(printBlocker([step]), 'Il faut au moins 2 étapes.');
+  assert.equal(printBlocker([step, { ...step, checked: false }]), 'Confirmez d’abord les mots marqués « à vérifier ».');
+  assert.equal(printBlocker([step, step]), null);
 });

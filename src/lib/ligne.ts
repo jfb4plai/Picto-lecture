@@ -83,3 +83,9 @@ export function placeImage(steps: Step[], image: { word: string; url: string }, 
   const label = old.checked && old.label ? old.label : image.word;
   return steps.map((s, i) => (i === at ? { name: image.word, label, image: image.url, checked: s.checked && !!s.label } : s));
 }
+
+// Une ligne ne s'imprime que relue : chaque mot écrit ou confirmé par l'enseignant.
+export function printBlocker(steps: Step[]): string | null {
+  if (steps.length < 2) return 'Il faut au moins 2 étapes.';
+  return steps.every((s) => s.checked) ? null : 'Confirmez d’abord les mots marqués « à vérifier ».';
+}
