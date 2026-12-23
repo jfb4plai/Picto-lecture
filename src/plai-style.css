@@ -303,3 +303,16 @@ textarea.plai-input { resize: vertical; }
 .lecteur-btn:disabled { opacity: .3; }
 .lecteur-ecouter { background: #0f6e56; border-color: #0f6e56; color: #fff; }
 .lecteur-message { justify-content: center; align-items: center; font-size: 24px; }
+
+/* ── CARTES QR (tailles en mm) ── */
+@media print {
+  .tla-print.cartes-qr { display: grid; grid-template-columns: repeat(2, 95mm); grid-auto-rows: 137mm; gap: 0; }
+  .carte-qr {
+    box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3mm; padding: 4mm; border: 0.4mm dashed #1a1814; color: #1a1814; text-align: center; overflow: hidden;
+  }
+  .carte-qr h2 { font-size: 16pt; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+  .carte-qr img { width: 50mm; height: 50mm; object-fit: contain; }
+  .carte-qr-code svg { display: block; width: 55mm; height: 55mm; }
+  .carte-qr strong { font-size: 14pt; }
+}
