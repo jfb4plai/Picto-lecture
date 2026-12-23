@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chunk, fromTemplate, layout, moveStep, readLine } from '../src/lib/ligne.ts';
+import { chunk, fromTemplate, layout, moveStep, placeImage, readLine } from '../src/lib/ligne.ts';
 
 test('tailles : 5 par ligne, 90 mm au plus', () => {
   assert.deepEqual(layout(5, 'bande'), { perRow: 5, side: 47, rowsPerPage: 2, cardRowsPerPage: 3 });
@@ -33,4 +33,25 @@ test('modèle : accents ignorés, carte absente laissée vide', () => {
 
 test('découpage en rangées', () => {
   assert.deepEqual(chunk([1, 2, 3, 4, 5, 6, 7], 5), [[1, 2, 3, 4, 5], [6, 7]]);
+});
+
+test('choisir une image : les cases vides se remplissent avant d’en ajouter une', () => {
+  const card = { word: 'lire', url: 'u' };
+  const two = fromTemplate(['', ''], []);
+  const filled = placeImage(two, card, null);
+  assert.equal(filled.length, 2);
+  assert.deepEqual(filled[0], { name: 'lire', label: 'lire', image: 'u', checked: false });
+  assert.equal(placeImage([filled[0]], card, null).length, 2);
+});
+
+test('changer l’image : les mots de l’enseignant restent, le mot prérempli suit la carte', () => {
+  const card = { word: 'ranger', url: 'v' };
+  const mine = { name: 'lire', label: 'on lit', image: 'u', checked: true };
+  assert.equal(placeImage([mine], card, 0)[0].label, 'on lit');
+  assert.equal(placeImage([{ ...mine, label: 'lire', checked: false }], card, 0)[0].label, 'ranger');
+});
+
+test('ligne complète : rien n’est ajouté', () => {
+  const full = readLine({ steps: Array(15).fill({ name: 'a', image: 'u' }) }).steps;
+  assert.equal(placeImage(full, { word: 'b', url: 'v' }, null).length, 15);
 });

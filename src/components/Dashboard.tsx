@@ -8,6 +8,7 @@ import { PreferencesPanel } from './PreferencesPanel';
 import { StoryDisplay } from './StoryDisplay';
 import { StoriesList } from './StoriesList';
 import { TlaBuilder } from './TlaBuilder';
+import { LigneBuilder } from './LigneBuilder';
 
 type ProcessedWord = {
   original: string;
@@ -22,7 +23,7 @@ type ProcessedWord = {
 
 export const Dashboard = () => {
   const { user, signOut } = useAuth();
-  const [mode, setMode] = useState<'histoire' | 'tla'>('histoire');
+  const [mode, setMode] = useState<'histoire' | 'tla' | 'ligne'>('histoire');
   const [preferences, setPreferences] = useState<UserPreferences | null>(null);
   const [processing, setProcessing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -141,7 +142,7 @@ export const Dashboard = () => {
 
       <main>
         <nav className="plai-tabs" aria-label="Mode">
-          {([['histoire', 'Histoire'], ['tla', 'Tableau (TLA)']] as const).map(([id, name]) => (
+          {([['histoire', 'Histoire'], ['tla', 'Tableau (TLA)'], ['ligne', 'Ligne du temps']] as const).map(([id, name]) => (
             <button key={id} type="button" className="plai-tab" aria-pressed={mode === id} onClick={() => setMode(id)}>
               {name}
             </button>
@@ -149,6 +150,7 @@ export const Dashboard = () => {
         </nav>
 
         {mode === 'tla' && <TlaBuilder />}
+        {mode === 'ligne' && <LigneBuilder />}
 
         {/* Masqué plutôt que démonté : l'histoire en cours n'est pas perdue */}
         <div className={mode === 'histoire' ? 'space-y-6' : 'hidden'}>

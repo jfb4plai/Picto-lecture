@@ -70,3 +70,16 @@ export function fromTemplate(names: string[], images: { word: string; url: strin
     return { name, label: name, image: found?.url ?? null, checked: false };
   });
 }
+
+// Sans case désignée, la première case encore vide est remplie ; sinon une étape est ajoutée.
+export function placeImage(steps: Step[], image: { word: string; url: string }, target: number | null): Step[] {
+  const at = target ?? steps.findIndex((s) => !s.image && !s.name);
+  const old = steps[at];
+  if (!old) {
+    if (steps.length >= MAX_STEPS) return steps;
+    return [...steps, { name: image.word, label: image.word, image: image.url, checked: false }];
+  }
+  // Un mot confirmé est celui de l'enseignant ; un mot prérempli suit la carte.
+  const label = old.checked && old.label ? old.label : image.word;
+  return steps.map((s, i) => (i === at ? { name: image.word, label, image: image.url, checked: s.checked && !!s.label } : s));
+}

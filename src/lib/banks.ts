@@ -99,3 +99,8 @@ export async function searchPictos(bank: Exclude<BankId, 'consignes'>, word: str
   if (!res.ok) throw new Error(`Global Symbols ${res.status}`);
   return rankLabels(term, symbolset, await res.json());
 }
+
+// Catégorie absente : le champ est omis, l'envoi garde celle déjà enregistrée.
+export const imageRow = (word: string, key: string, path: string, category: string) => ({
+  word: word.trim(), key, path, ...(category.trim() && { category: category.trim() }),
+});

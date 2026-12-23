@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { BankId, Found, normalizeWord, rankOwn, searchPictos } from './banks';
+import { BankId, Found, imageRow, normalizeWord, rankOwn, searchPictos } from './banks';
 
 const BUCKET = 'picto-consignes';
 
@@ -55,7 +55,7 @@ export async function publishImage(file: File, word: string, category: string): 
   const path = `${key.replace(/[^a-z0-9]+/g, '-')}-${Date.now()}.png`;
   const upload = await supabase.storage.from(BUCKET).upload(path, await toPng(file), { contentType: 'image/png' });
   if (upload.error) throw upload.error;
-  const { error } = await supabase.from('picto_images').upsert({ word: word.trim(), key, path, category: category.trim() || null }, { onConflict: 'key' });
+  const { error } = await supabase.from('picto_images').upsert(imageRow(word, key, path, category), { onConflict: 'key' });
   if (error) {
     await supabase.storage.from(BUCKET).remove([path]);
     throw error;
