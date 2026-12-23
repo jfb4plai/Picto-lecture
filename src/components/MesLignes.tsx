@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Line, readLine } from '../lib/ligne';
+import { Printer } from 'lucide-react';
+import { Line, printBlocker, readLine } from '../lib/ligne';
 import { SavedLine, listLines, removeLine, saveLine } from '../lib/lignes';
 
 // Quelle ligne du compte est ouverte, et dans quel état elle a été enregistrée.
@@ -20,6 +21,7 @@ export const MesLignes = ({ line, onOpen }: Props) => {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
 
+  const blocker = printBlocker(line.steps);
   const snapshot = JSON.stringify(line);
   const empty = !line.title && !line.footer && line.steps.length === 0;
   const unsaved = !empty && snapshot !== open.snapshot;
@@ -90,11 +92,16 @@ export const MesLignes = ({ line, onOpen }: Props) => {
           </button>
         )}
         <button type="button" className="plai-btn-ghost" onClick={startNew}>Nouvelle ligne</button>
+        <button type="button" className="plai-btn flex items-center gap-2" disabled={blocker !== null}
+          onClick={() => window.print()}>
+          <Printer className="w-4 h-4" /> Imprimer
+        </button>
         {unsaved && <span>Changements non enregistrés.</span>}
       </div>
+      {blocker && !empty && <p className="tla-help">Pour imprimer : {blocker}</p>}
       <p className="tla-help">
         La ligne est rangée dans votre compte sous son titre : vous la retrouvez sur tout appareil.
-        N’y écrivez pas de nom d’élève.
+        N’y écrivez pas de nom d’élève. Le format d’impression (bande ou cartes) se choisit en bas de page.
       </p>
       {message && <p role="status">{message}</p>}
       <details>
