@@ -12,7 +12,8 @@ export type Format = 'bande' | 'cartes';
 // voice : enregistrement de l'enseignant ; absent tant qu'il n'y en a pas.
 export type Voice = { path: string; label: string };
 export type Step = { name: string; label: string; image: string | null; checked: boolean; voice?: Voice };
-export type Line = { title: string; steps: Step[]; footer: string; format: Format };
+// ordre : l'élève valide chaque étape par « Fait » ; absent quand la lecture est libre.
+export type Line = { title: string; steps: Step[]; footer: string; format: Format; ordre?: boolean };
 
 export const TEMPLATES: Record<string, string[]> = {
   'Arrivée': ['dire bonjour', 'ranger le manteau', 'ranger le cartable', 'mettre les chaussons', 'se laver les mains'],
@@ -41,6 +42,7 @@ export function readLine(stored: unknown): Line {
     }),
     footer: text(s.footer, MAX_FOOTER),
     format: s.format === 'cartes' ? 'cartes' : 'bande',
+    ...(s.ordre === true ? { ordre: true } : {}),
   };
 }
 

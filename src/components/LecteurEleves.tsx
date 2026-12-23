@@ -242,6 +242,18 @@ export const LecteurEleves = ({ line, lineId, onChange, save, onPrintCards, onLo
 
       {outdated && <p className="plai-error">Les élèves voient encore l’ancienne version.</p>}
 
+      <div>
+        <label className="flex items-center gap-2 font-semibold cursor-pointer">
+          <input type="checkbox" className="w-5 h-5" checked={line.ordre === true} disabled={locked}
+            onChange={(e) => onChange((current) => ({ ...current, ordre: e.target.checked || undefined }))} />
+          À faire dans l’ordre
+        </label>
+        <p className="tla-help">
+          L’élève touche « Fait » pour passer à l’étape suivante et ne peut pas en sauter. Laissez décoché pour un
+          simple rappel de consigne. L’app ne vérifie pas que le travail est fait.
+        </p>
+      </div>
+
       <div className="flex flex-wrap gap-2">
         <button type="button" className="plai-btn" disabled={busy || recording !== null || blocker !== null} onClick={send}>
           {publication ? 'Mettre à jour' : 'Publier'}

@@ -302,6 +302,23 @@ textarea.plai-input { resize: vertical; }
 .lecteur-btn svg { width: 32px; height: 32px; }
 .lecteur-btn:disabled { opacity: .3; }
 .lecteur-ecouter { background: #0f6e56; border-color: #0f6e56; color: #fff; }
+.lecteur-suivi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lecteur-suivi ol { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.lecteur-suivi li {
+  display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; box-sizing: border-box;
+  border: 2px solid #1a1814; border-radius: 50%; font-size: 16px; font-weight: 700;
+}
+.lecteur-suivi li.fait { background: #0f6e56; border-color: #0f6e56; color: #fff; }
+.lecteur-suivi li[aria-current] { outline: 3px solid #f97316; outline-offset: 1px; }
+.lecteur-suivi svg { width: 18px; height: 18px; }
+.lecteur-suivi button {
+  display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; margin-left: auto;
+  border: 1px solid #1a1814; border-radius: 10px; background: #fff; color: #1a1814; font: inherit; font-size: 16px; cursor: pointer;
+}
+@media (max-width: 480px) {
+  .lecteur-boutons { gap: 6px; }
+  .lecteur-btn { flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 16px; }
+}
 .lecteur-message { justify-content: center; align-items: center; font-size: 24px; }
 
 /* ── CARTES QR (tailles en mm) ── */

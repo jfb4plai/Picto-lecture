@@ -33,7 +33,12 @@ export function publishBlocker(line: Line): string | null {
 
 // Tout ce que l'élève voit ou entend ; sert à savoir si la version publiée est à jour.
 export const fingerprint = (line: Line): string =>
-  JSON.stringify([line.title.trim(), line.steps.map((s) => [s.label.trim(), s.image, usableVoice(s)])]);
+  JSON.stringify([
+    line.title.trim(),
+    line.steps.map((s) => [s.label.trim(), s.image, usableVoice(s)]),
+    // Ajouté seulement si coché : les lignes déjà publiées restent « à jour ».
+    ...(line.ordre ? ['ordre'] : []),
+  ]);
 
 export const soundPaths = (line: Line): string[] => line.steps.flatMap((s) => (s.voice ? [s.voice.path] : []));
 
@@ -74,11 +79,11 @@ export function encodeWav(samples: Float32Array, rate: number): ArrayBuffer {
   return buffer;
 }
 
-export type Published = { title: string; steps: { label: string; image: string | null; sound: string }[] };
+export type Published = { title: string; ordre?: boolean; steps: { label: string; image: string | null; sound: string }[] };
 
 // base : seul préfixe d'adresse accepté (le stockage public de l'app).
 export function readPublished(data: unknown, base: string): Published | null {
-  const d = (data ?? {}) as { title?: unknown; steps?: unknown };
+  const d = (data ?? {}) as { title?: unknown; ordre?: unknown; steps?: unknown };
   if (typeof d.title !== 'string' || !Array.isArray(d.steps)) return null;
   if (d.steps.length < 1 || d.steps.length > MAX_STEPS) return null;
   const own = (url: unknown): url is string => typeof url === 'string' && url.startsWith(base);
@@ -88,5 +93,20 @@ export function readPublished(data: unknown, base: string): Published | null {
     if (typeof s.label !== 'string' || !s.label.trim() || !own(s.sound)) return null;
     steps.push({ label: s.label, image: own(s.image) ? s.image : null, sound: s.sound });
   }
-  return { title: d.title, steps };
+  return { title: d.title, ...(d.ordre === true ? { ordre: true } : {}), steps };
+}
+
+// Au-delà, c'est sans doute un autre groupe qui a la tablette : on repart du début.
+const PROGRESS_LIFE = 3600 * 1000;
+
+// Nombre d'étapes déjà faites, repris après une mise en veille ou un rechargement.
+export function readProgress(stored: string | null, version: string, count: number, now: number): number {
+  try {
+    const p = JSON.parse(stored ?? '') as { version?: unknown; done?: unknown; at?: unknown };
+    if (p.version !== version || typeof p.done !== 'number' || typeof p.at !== 'number') return 0;
+    if (now - p.at > PROGRESS_LIFE) return 0;
+    return Math.max(0, Math.min(count, Math.floor(p.done)));
+  } catch {
+    return 0;
+  }
 }

@@ -103,6 +103,7 @@ export async function publish(ligneId: string, line: Line): Promise<Publication>
       source: fingerprint(line),
       data: {
         title: line.title.trim(),
+        ...(line.ordre ? { ordre: true } : {}),
         steps: line.steps.map((s, i) => ({ label: s.label.trim(), image: s.image, sound: soundUrl(files[i]) })),
       },
       files,

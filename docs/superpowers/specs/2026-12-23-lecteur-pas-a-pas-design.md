@@ -108,3 +108,7 @@ Publics adultes ou plus âgés : indice pour le choix « une étape à la fois �
 ## Critère de réussite
 
 JF publie « Atelier autonome », imprime la carte, la scanne avec un iPad et une tablette Android sans compte, entend chaque étape (dont une avec sa voix), corrige un mot, met à jour, et la même carte montre la correction.
+
+## Ajout du 2026-12-23 : « À faire dans l'ordre » (au choix par ligne, choix de JF)
+
+Case à cocher avant la publication. Cochée : l'élève touche « Fait » pour avancer, ne peut pas sauter une étape, peut revenir en arrière ; les étapes faites sont cochées en haut ; « Recommencer » remet à zéro. L'avancement reste sur la tablette (rien n'est envoyé), une heure au plus, et repart de zéro après « Mettre à jour » (choix de Claude). L'app ne vérifie pas que le travail est fait.
