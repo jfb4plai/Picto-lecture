@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight, Printer, Volume2, X } from 'lucide-react';
 import { normalizeWord } from '../lib/banks';
 import { OwnImage, listImages } from '../lib/consignes';
@@ -6,6 +6,8 @@ import {
   Format, Line, MAX_FOOTER, MAX_LABEL, MAX_STEPS, MAX_TITLE, Step, TEMPLATES, fromTemplate, lineImages, moveStep, placeImage, printBlocker, readLine,
 } from '../lib/ligne';
 import { speak } from '../lib/voice';
+import { CartesQR } from './CartesQR';
+import type { Cards } from './LecteurEleves';
 import { LignePrint, StepImage } from './LignePrint';
 import { MesLignes } from './MesLignes';
 
@@ -34,6 +36,10 @@ export const LigneBuilder = () => {
   const [voiceError, setVoiceError] = useState('');
   // Non mémorisée : chaque nouvelle visite repart de la date du jour.
   const [date, setDate] = useState(today);
+  // Cartes QR demandées : elles prennent la place de la ligne le temps de l'impression.
+  const [cards, setCards] = useState<Cards | null>(null);
+  const donePrinting = useCallback(() => setCards(null), []);
+  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(line));
@@ -79,7 +85,11 @@ export const LigneBuilder = () => {
 
   return (
     <div className="space-y-4">
-      <MesLignes line={line} onOpen={(next) => { setLine(next); setTarget(null); }} />
+      <MesLignes line={line} onOpen={(next) => { setLine(next); setTarget(null); }}
+        onChange={setLine} onPrintCards={setCards} locked={locked} onLock={setLocked} />
+
+      {/* Enregistrement ou publication en cours : la ligne ne change pas sous les doigts. */}
+      <fieldset disabled={locked} className="space-y-4 min-w-0">
 
       <div className="plai-card space-y-4">
         <h2 className="font-semibold text-xl">Ligne du temps</h2>
@@ -227,7 +237,9 @@ export const LigneBuilder = () => {
         {blocker && <p className="tla-help">{blocker}</p>}
       </div>
 
-      <LignePrint line={line} date={date} />
+      </fieldset>
+
+      {cards ? <CartesQR {...cards} onDone={donePrinting} /> : <LignePrint line={line} date={date} />}
     </div>
   );
 };

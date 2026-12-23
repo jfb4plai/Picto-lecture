@@ -9,7 +9,9 @@ export const MAX_FOOTER = 150;
 
 export type Format = 'bande' | 'cartes';
 // name : nom de la carte dans la banque ; label : les mots de l'enseignant.
-export type Step = { name: string; label: string; image: string | null; checked: boolean };
+// voice : enregistrement de l'enseignant ; absent tant qu'il n'y en a pas.
+export type Voice = { path: string; label: string };
+export type Step = { name: string; label: string; image: string | null; checked: boolean; voice?: Voice };
 export type Line = { title: string; steps: Step[]; footer: string; format: Format };
 
 export const TEMPLATES: Record<string, string[]> = {
@@ -32,6 +34,9 @@ export function readLine(stored: unknown): Line {
         label: text(step.label, MAX_LABEL),
         image: typeof step.image === 'string' ? step.image : null,
         checked: step.checked === true,
+        ...(typeof step.voice?.path === 'string' && typeof step.voice.label === 'string'
+          ? { voice: { path: step.voice.path, label: step.voice.label } }
+          : {}),
       };
     }),
     footer: text(s.footer, MAX_FOOTER),
@@ -81,7 +86,7 @@ export function placeImage(steps: Step[], image: { word: string; url: string }, 
   }
   // Un mot confirmé est celui de l'enseignant ; un mot prérempli suit la carte.
   const label = old.checked && old.label ? old.label : image.word;
-  return steps.map((s, i) => (i === at ? { name: image.word, label, image: image.url, checked: s.checked && !!s.label } : s));
+  return steps.map((s, i) => (i === at ? { ...s, name: image.word, label, image: image.url, checked: s.checked && !!s.label } : s));
 }
 
 // Une ligne ne s'imprime que relue : chaque mot écrit ou confirmé par l'enseignant.

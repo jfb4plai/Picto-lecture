@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Printer } from 'lucide-react';
 import { Line, printBlocker, readLine } from '../lib/ligne';
+import { soundPaths } from '../lib/lecteur';
 import { SavedLine, listLines, removeLine, saveLine } from '../lib/lignes';
+import { sweepDrafts, sweepSounds, unpublish } from '../lib/publications';
+import { Cards, LecteurEleves } from './LecteurEleves';
 
 // Quelle ligne du compte est ouverte, et dans quel état elle a été enregistrée.
 const OPEN_KEY = 'picto-ligne-ouverte';
@@ -13,9 +16,17 @@ const loadOpen = (): { id: string | null; snapshot: string } => {
   }
 };
 
-type Props = { line: Line; onOpen: (line: Line) => void };
+type Props = {
+  line: Line;
+  onOpen: (line: Line) => void;
+  onChange: (update: (line: Line) => Line) => void;
+  onPrintCards: (cards: Cards) => void;
+  // Verrou posé par le lecteur pendant un enregistrement ou une publication.
+  locked: boolean;
+  onLock: (locked: boolean) => void;
+};
 
-export const MesLignes = ({ line, onOpen }: Props) => {
+export const MesLignes = ({ line, onOpen, onChange, onPrintCards, locked, onLock }: Props) => {
   const [open, setOpen] = useState(loadOpen);
   const [lines, setLines] = useState<SavedLine[]>([]);
   const [saving, setSaving] = useState(false);
@@ -36,19 +47,30 @@ export const MesLignes = ({ line, onOpen }: Props) => {
 
   useEffect(() => { refresh(); }, []);
 
-  const save = async (asCopy: boolean) => {
-    if (!line.title.trim()) return setMessage('Donnez d’abord un titre à la ligne (champ « Titre »).');
+  // Renvoie l'identifiant de la ligne enregistrée, ou null.
+  const save = async (asCopy: boolean): Promise<string | null> => {
+    if (!line.title.trim()) {
+      setMessage('Donnez d’abord un titre à la ligne (champ « Titre »).');
+      return null;
+    }
+    let saved: string | null = null;
+    // Enregistrements cités par la version précédente : à retirer s'ils ne servent plus.
+    const before = asCopy ? undefined : lines.find((l) => l.id === open.id);
     setSaving(true);
     setMessage('');
     try {
       const id = await saveLine(asCopy ? null : open.id, line);
       remember({ id, snapshot });
+      saved = id;
       setMessage(`« ${line.title.trim()} » est enregistrée dans votre compte.`);
+      if (before) sweepSounds(soundPaths(readLine(before.data)), [line]);
+      sweepDrafts([line]);
       await refresh();
     } catch {
       setMessage('Enregistrement impossible. Vérifiez la connexion, puis réessayez.');
     }
     setSaving(false);
+    return saved;
   };
 
   const mayReplace = () => !unsaved || confirm('La ligne affichée a des changements non enregistrés. Continuer sans les garder ?');
@@ -72,7 +94,10 @@ export const MesLignes = ({ line, onOpen }: Props) => {
   const remove = async (saved: SavedLine) => {
     if (!confirm(`Supprimer « ${saved.title} » de votre compte ?`)) return;
     try {
+      // La publication et ses sons d'abord : sinon ils resteraient en ligne.
+      await unpublish(saved.id);
       await removeLine(saved.id);
+      sweepSounds(soundPaths(readLine(saved.data)), [line]);
       if (saved.id === open.id) remember({ id: null, snapshot: '' });
       await refresh();
     } catch {
@@ -81,17 +106,18 @@ export const MesLignes = ({ line, onOpen }: Props) => {
   };
 
   return (
+    <>
     <div className="plai-card space-y-3">
       <div className="flex flex-wrap gap-2 items-center">
-        <button type="button" className="plai-btn" disabled={saving || empty} onClick={() => save(false)}>
+        <button type="button" className="plai-btn" disabled={saving || locked || empty} onClick={() => save(false)}>
           {saving ? 'Enregistrement...' : 'Enregistrer'}
         </button>
         {open.id && (
-          <button type="button" className="plai-btn-ghost" disabled={saving} onClick={() => save(true)}>
+          <button type="button" className="plai-btn-ghost" disabled={saving || locked} onClick={() => save(true)}>
             Enregistrer une copie
           </button>
         )}
-        <button type="button" className="plai-btn-ghost" onClick={startNew}>Nouvelle ligne</button>
+        <button type="button" className="plai-btn-ghost" disabled={saving || locked} onClick={startNew}>Nouvelle ligne</button>
         <button type="button" className="plai-btn flex items-center gap-2" disabled={blocker !== null}
           onClick={() => window.print()}>
           <Printer className="w-4 h-4" /> Imprimer
@@ -115,14 +141,16 @@ export const MesLignes = ({ line, onOpen }: Props) => {
                 {saved.id === open.id && ' (ouverte)'}
                 <span className="tla-help block">Modifiée le {new Date(saved.updated_at).toLocaleDateString('fr-BE')}</span>
               </span>
-              <button type="button" className="plai-btn" onClick={() => show(saved)}
+              <button type="button" className="plai-btn" disabled={saving || locked} onClick={() => show(saved)}
                 aria-label={`Ouvrir ${saved.title}`}>Ouvrir</button>
-              <button type="button" className="plai-btn-ghost" onClick={() => remove(saved)}
+              <button type="button" className="plai-btn-ghost" disabled={saving || locked} onClick={() => remove(saved)}
                 aria-label={`Supprimer ${saved.title}`}>Supprimer</button>
             </li>
           ))}
         </ul>
       </details>
     </div>
+    <LecteurEleves line={line} lineId={open.id} onChange={onChange} save={() => save(false)} onPrintCards={onPrintCards} onLock={onLock} />
+    </>
   );
 };
