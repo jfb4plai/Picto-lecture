@@ -89,3 +89,10 @@ export function printBlocker(steps: Step[]): string | null {
   if (steps.length < 2) return 'Il faut au moins 2 étapes.';
   return steps.every((s) => s.checked) ? null : 'Confirmez d’abord les mots marqués « à vérifier ».';
 }
+
+// Dessins de l'ancienne série, incohérents à côté des photos. Ils restent dans la banque pour les tableaux TLA.
+const DESSINS = ['recreation (dessin)', 'va aux toilettes', 'viens au coin regroupement',
+  'viens a l atelier', 'viens a l atelier colorier'];
+
+export const lineImages = <T extends { word: string }>(images: T[]): T[] =>
+  images.filter((i) => !DESSINS.includes(normalizeWord(i.word)));

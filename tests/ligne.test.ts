@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chunk, fromTemplate, layout, moveStep, placeImage, printBlocker, readLine } from '../src/lib/ligne.ts';
+import { chunk, fromTemplate, layout, lineImages, moveStep, placeImage, printBlocker, readLine } from '../src/lib/ligne.ts';
 
 test('tailles : 5 par ligne, 90 mm au plus', () => {
   assert.deepEqual(layout(5, 'bande'), { perRow: 5, side: 47, rowsPerPage: 2, cardRowsPerPage: 3 });
@@ -61,4 +61,11 @@ test('impression : refusée tant qu’un mot n’est pas confirmé', () => {
   assert.equal(printBlocker([step]), 'Il faut au moins 2 étapes.');
   assert.equal(printBlocker([step, { ...step, checked: false }]), 'Confirmez d’abord les mots marqués « à vérifier ».');
   assert.equal(printBlocker([step, step]), null);
+});
+
+test('ligne du temps : les 5 pictos dessinés ne sont pas proposés', () => {
+  const words = ['Récréation (dessin)', 'Va aux toilettes', 'Viens au coin regroupement',
+    'Viens à l’atelier', "viens à l'atelier colorier", 'Récréation', 'Toilettes'];
+  const images = words.map((word) => ({ word, url: word }));
+  assert.deepEqual(lineImages(images).map((i) => i.word), ['Récréation', 'Toilettes']);
 });

@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, ChevronRight, Printer, Volume2, X } from 'lucide
 import { normalizeWord } from '../lib/banks';
 import { OwnImage, listImages } from '../lib/consignes';
 import {
-  Format, Line, MAX_FOOTER, MAX_LABEL, MAX_STEPS, MAX_TITLE, Step, TEMPLATES, fromTemplate, moveStep, placeImage, printBlocker, readLine,
+  Format, Line, MAX_FOOTER, MAX_LABEL, MAX_STEPS, MAX_TITLE, Step, TEMPLATES, fromTemplate, lineImages, moveStep, placeImage, printBlocker, readLine,
 } from '../lib/ligne';
 import { speak } from '../lib/voice';
 import { LignePrint, StepImage } from './LignePrint';
@@ -40,7 +40,7 @@ export const LigneBuilder = () => {
   }, [line]);
 
   useEffect(() => {
-    listImages().then(setImages)
+    listImages().then((all) => setImages(lineImages(all)))
       .catch(() => setBankError('La banque Consignes ne répond pas. Rechargez la page.'));
   }, []);
 
