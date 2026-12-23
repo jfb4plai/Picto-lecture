@@ -79,7 +79,8 @@ export const LigneBuilder = () => {
 
   return (
     <div className="space-y-4">
-      <MesLignes line={line} onOpen={(next) => { setLine(next); setTarget(null); }} />
+      <MesLignes line={line} onOpen={(next) => { setLine(next); setTarget(null); }}
+        onChange={setLine} onPrintCards={() => {}} />
 
       <div className="plai-card space-y-4">
         <h2 className="font-semibold text-xl">Ligne du temps</h2>

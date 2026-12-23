@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
-import { Line } from './ligne';
-import { Published, fingerprint, makeCode, publishBlocker, readPublished, usableVoice } from './lecteur';
+import { Line, readLine } from './ligne';
+import { listLines } from './lignes';
+import { Published, fingerprint, makeCode, publishBlocker, readPublished, usableVoice, orphanSounds } from './lecteur';
 import { fetchVoice } from './voice';
 
 const SOUNDS = 'picto-sons';
@@ -32,6 +33,17 @@ export async function removeSounds(paths: string[]): Promise<void> {
   if (paths.length === 0) return;
   const { error } = await supabase.storage.from(SOUNDS).remove(paths);
   if (error) throw error;
+}
+
+// Retire les enregistrements que plus aucune ligne ne cite. Un échec est sans conséquence pour l'utilisateur.
+export async function sweepSounds(candidates: string[], screen: Line[] = []): Promise<void> {
+  if (candidates.length === 0) return;
+  try {
+    const saved = (await listLines()).map((l) => readLine(l.data));
+    await removeSounds(orphanSounds(candidates, [...saved, ...screen]));
+  } catch {
+    // Le fichier reste dans le stockage.
+  }
 }
 
 export async function getPublication(ligneId: string): Promise<Publication | null> {
