@@ -17,6 +17,8 @@ export async function fetchVoice(text: string, speed: Speed): Promise<ArrayBuffe
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token}` },
       body: JSON.stringify({ text, speed }),
+    }).catch(() => {
+      throw new Error('La voix ne répond pas. Vérifiez la connexion.');
     });
     if (res.status === 503) throw new Error('La voix n’est pas encore configurée (clé Azure manquante).');
     if (res.status === 401) throw new Error('Session expirée : reconnectez-vous.');

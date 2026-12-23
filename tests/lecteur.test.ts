@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { placeImage, readLine } from '../src/lib/ligne.ts';
 import {
-  codeFrom, encodeWav, fingerprint, makeCode, orphanSounds, publishBlocker, readPublished, soundPaths, usableVoice,
+  codeFrom, encodeWav, fingerprint, makeCode, orphanSounds, publishBlocker, readPublished, soundPaths, staleDrafts, usableVoice,
 } from '../src/lib/lecteur.ts';
 
 const step = (label: string, extra = {}) => ({ name: label, label, image: null, checked: true, ...extra });
@@ -65,4 +65,15 @@ test('publication lue : rien d’externe, rien d’abîmé', () => {
   assert.equal(readPublished({ title: 'T', steps: [{ label: 'a', image: null, sound: 'https://ailleurs/x.mp3' }] }, base), null);
   assert.equal(readPublished(null, base), null);
   assert.equal(readPublished({ title: 'T', steps: [] }, base), null);
+});
+
+test('brouillons oubliés : non cités et vieux de plus d’un jour', () => {
+  const now = Date.parse('2026-12-23T12:00:00Z');
+  const old = '2026-12-21T12:00:00Z';
+  const files = [
+    { path: 'u/brouillon/a.wav', createdAt: old },
+    { path: 'u/brouillon/z.wav', createdAt: old },
+    { path: 'u/brouillon/neuf.wav', createdAt: '2026-12-23T11:00:00Z' },
+  ];
+  assert.deepEqual(staleDrafts(files, [line([voiced])], now), ['u/brouillon/z.wav']);
 });

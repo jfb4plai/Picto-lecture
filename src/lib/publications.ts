@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
 import { Line, readLine } from './ligne';
 import { listLines } from './lignes';
-import { Published, fingerprint, makeCode, publishBlocker, readPublished, usableVoice, orphanSounds } from './lecteur';
+import { Published, fingerprint, makeCode, publishBlocker, readPublished, usableVoice, orphanSounds, staleDrafts } from './lecteur';
 import { fetchVoice } from './voice';
 
 const SOUNDS = 'picto-sons';
@@ -46,6 +46,20 @@ export async function sweepSounds(candidates: string[], screen: Line[] = []): Pr
   }
 }
 
+// Voix enregistrées puis abandonnées sans que la ligne soit enregistrée : elles ne restent pas en ligne.
+export async function sweepDrafts(screen: Line[]): Promise<void> {
+  try {
+    const folder = `${await userId()}/brouillon`;
+    const { data, error } = await supabase.storage.from(SOUNDS).list(folder, { limit: 1000 });
+    if (error) return;
+    const saved = (await listLines()).map((l) => readLine(l.data));
+    const files = data.map((f) => ({ path: `${folder}/${f.name}`, createdAt: f.created_at ?? '' }));
+    await removeSounds(staleDrafts(files, [...saved, ...screen], Date.now()));
+  } catch {
+    // Nouvel essai au prochain enregistrement.
+  }
+}
+
 export async function getPublication(ligneId: string): Promise<Publication | null> {
   const { data, error } = await supabase.from('picto_publications')
     .select('code, source, data, files').eq('ligne_id', ligneId).maybeSingle();
@@ -72,7 +86,9 @@ export async function publish(ligneId: string, line: Line): Promise<Publication>
       : new Blob([await fetchVoice(step.label.trim(), 100)], { type: 'audio/mpeg' }));
   }
 
-  const previous = await getPublication(ligneId);
+  const previous = await getPublication(ligneId).catch(() => {
+    throw new Error('La base ne répond pas. Réessayez.');
+  });
   const code = previous?.code ?? makeCode();
   const folder = `${await userId()}/publie/${code}`;
   const files: string[] = [];

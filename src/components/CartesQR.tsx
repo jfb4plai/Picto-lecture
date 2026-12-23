@@ -13,10 +13,15 @@ export const CartesQR = ({ url, title, image, onDone }: Cards & { onDone: () => 
     if (!ready) return;
     window.addEventListener('afterprint', onDone, { once: true });
     // Laisse le temps à la page de se dessiner.
-    const timer = setTimeout(() => window.print(), 100);
+    const timer = setTimeout(() => {
+      window.print();
+      // Certains navigateurs n'annoncent pas la fin de l'impression : le toucher suivant rend la ligne.
+      window.addEventListener('pointerdown', onDone, { once: true });
+    }, 100);
     return () => {
       clearTimeout(timer);
       window.removeEventListener('afterprint', onDone);
+      window.removeEventListener('pointerdown', onDone);
     };
   }, [ready, onDone]);
 
@@ -25,7 +30,7 @@ export const CartesQR = ({ url, title, image, onDone }: Cards & { onDone: () => 
       <style>{'@page { size: A4 portrait; margin: 10mm; }'}</style>
       {[0, 1, 2, 3].map((n) => (
         <div key={n} className="carte-qr">
-          <h2>{title}</h2>
+          <h2 style={title.length > 50 ? { fontSize: '11pt' } : undefined}>{title}</h2>
           {image && !broken && (
             <img src={image} alt="" onLoad={() => setReady(true)}
               onError={() => { setBroken(true); setReady(true); }} />

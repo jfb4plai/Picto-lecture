@@ -14,6 +14,8 @@ type Props = {
   onChange: (update: (line: Line) => Line) => void;
   save: () => Promise<string | null>;
   onPrintCards: (cards: Cards) => void;
+  // Vrai pendant un enregistrement ou une publication : la ligne ne doit pas bouger.
+  onLock: (locked: boolean) => void;
 };
 
 const NO_MIC = 'Le micro n’est pas accessible. Autorisez-le dans le navigateur, ou gardez la voix de Charline.';
@@ -35,7 +37,7 @@ async function toWav(blob: Blob): Promise<ArrayBuffer> {
   }
 }
 
-export const LecteurEleves = ({ line, lineId, onChange, save, onPrintCards }: Props) => {
+export const LecteurEleves = ({ line, lineId, onChange, save, onPrintCards, onLock }: Props) => {
   // La publication est liée à sa ligne : changer de ligne ne montre jamais celle d'une autre.
   const [found, setFound] = useState<{ id: string; publication: Publication | null } | null>(null);
   const publication = found && found.id === lineId ? found.publication : null;
@@ -45,9 +47,17 @@ export const LecteurEleves = ({ line, lineId, onChange, save, onPrintCards }: Pr
   const [voiceMessage, setVoiceMessage] = useState('');
   const recorder = useRef<MediaRecorder | null>(null);
   const discard = useRef(false);
+  const sending = useRef(false);
+
+  const locked = busy || recording !== null;
+  useEffect(() => {
+    onLock(locked);
+    return () => onLock(false);
+  }, [locked, onLock]);
 
   useEffect(() => {
-    setMessage('');
+    // Une première publication donne son identifiant à la ligne : le message d'attente reste.
+    if (!sending.current) setMessage('');
     if (!lineId) return;
     let gone = false;
     getPublication(lineId)
@@ -110,6 +120,8 @@ export const LecteurEleves = ({ line, lineId, onChange, save, onPrintCards }: Pr
       setBusy(true);
       try {
         const path = await uploadVoice(await toWav(new Blob(chunks, { type: next.mimeType })));
+        // Onglet quitté pendant l'envoi : l'ancien enregistrement reste celui de la ligne.
+        if (discard.current) return sweepSounds([path]);
         setVoice(step, { path, label: step.label.trim() });
         if (step.voice) sweepSounds([step.voice.path]);
         setVoiceMessage(`Étape ${index + 1} : votre voix est prête. Enregistrez la ligne pour la garder.`);
@@ -134,10 +146,12 @@ export const LecteurEleves = ({ line, lineId, onChange, save, onPrintCards }: Pr
 
   const send = async () => {
     setBusy(true);
+    sending.current = true;
     setMessage('Préparation des sons...');
     const id = await save();
     if (!id) {
       setMessage('');
+      sending.current = false;
       setBusy(false);
       return;
     }
@@ -148,6 +162,7 @@ export const LecteurEleves = ({ line, lineId, onChange, save, onPrintCards }: Pr
     } catch (error) {
       setMessage(`Publication impossible. ${(error as Error).message}`);
     }
+    sending.current = false;
     setBusy(false);
   };
 

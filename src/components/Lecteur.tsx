@@ -18,9 +18,10 @@ export const Lecteur = ({ code }: { code: string }) => {
   useEffect(() => {
     let gone = false;
     const urls: string[] = [];
+    // null : le serveur n'a plus ce fichier. Une coupure du réseau, elle, lève une erreur.
     const local = async (url: string) => {
       const res = await fetch(url);
-      if (!res.ok) throw new Error();
+      if (!res.ok) return null;
       const copy = URL.createObjectURL(await res.blob());
       urls.push(copy);
       return copy;
@@ -34,12 +35,12 @@ export const Lecteur = ({ code }: { code: string }) => {
           if (!gone) setState('indisponible');
           return;
         }
-        const steps = await Promise.all(data.steps.map(async (s) => ({
-          label: s.label,
+        const steps = await Promise.all(data.steps.map(async (s) => {
+          const sound = await local(s.sound);
+          if (!sound) throw new Error();
           // Image retirée de la banque : le mot reste seul.
-          image: s.image ? await local(s.image).catch(() => null) : null,
-          sound: await local(s.sound),
-        })));
+          return { label: s.label, image: s.image ? await local(s.image) : null, sound };
+        }));
         if (!gone) setState({ title: data.title, steps });
       } catch {
         if (!gone) setState('hors-ligne');
@@ -83,7 +84,10 @@ export const Lecteur = ({ code }: { code: string }) => {
     setNote('');
     audio.current ??= new Audio();
     audio.current.src = step.sound;
-    audio.current.play().catch(() => setNote('Touche encore « Écouter ».'));
+    // Un second toucher interrompt le premier : ce n'est pas un échec.
+    audio.current.play().catch((error: Error) => {
+      if (error.name !== 'AbortError') setNote('Touche encore « Écouter ».');
+    });
   };
 
   if (!step) {

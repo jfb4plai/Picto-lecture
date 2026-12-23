@@ -42,6 +42,13 @@ export function orphanSounds(candidates: string[], lines: Line[]): string[] {
   return candidates.filter((path) => !used.has(path));
 }
 
+// Enregistrements jamais gardés dans une ligne. Les récents restent : la ligne qui les cite
+// n'est peut-être pas encore enregistrée sur un autre appareil.
+export function staleDrafts(files: { path: string; createdAt: string }[], lines: Line[], now: number): string[] {
+  const old = files.filter((f) => now - Date.parse(f.createdAt) > 24 * 3600 * 1000);
+  return orphanSounds(old.map((f) => f.path), lines);
+}
+
 // Fichier WAV mono 16 bits, lu aussi bien par un iPad que par une tablette Android.
 export function encodeWav(samples: Float32Array, rate: number): ArrayBuffer {
   const count = Math.min(samples.length, MAX_SECONDS * rate);
