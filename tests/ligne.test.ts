@@ -69,3 +69,10 @@ test('ligne du temps : les 5 pictos dessinés ne sont pas proposés', () => {
   const images = words.map((word) => ({ word, url: word }));
   assert.deepEqual(lineImages(images).map((i) => i.word), ['Récréation', 'Toilettes']);
 });
+
+test('voix gardée si complète, écartée sinon', () => {
+  const read = (voice: unknown) => readLine({ steps: [{ voice }] }).steps[0];
+  assert.deepEqual(read({ path: 'p', label: 'l' }).voice, { path: 'p', label: 'l' });
+  assert.equal('voice' in read({ path: 'p' }), false);
+  assert.equal('voice' in read(undefined), false);
+});
