@@ -232,3 +232,50 @@ textarea.plai-input { resize: vertical; }
   .tla-print p { font-size: 7pt; }
   .tla-print .tla-cell { padding: 1.5mm; }
 }
+
+/* ── LIGNE DU TEMPS : écran ── */
+.ligne-screen { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 4px; list-style: none; padding: 0; }
+.ligne-card .plai-btn-ghost { padding: 6px 9px; }
+.ligne-step { display: flex; align-items: center; gap: 4px; }
+.ligne-step .ligne-card { align-self: stretch; }
+.ligne-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  width: 190px; padding: 8px; border: 2px solid #1a1814; border-radius: 8px; background: #fff; color: #1a1814;
+}
+.ligne-card .ligne-img { width: 160px; height: 160px; }
+.ligne-card input { font-size: 16px; text-align: center; }
+.ligne-img { display: block; object-fit: contain; }
+.ligne-noimg { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
+.ligne-num {
+  position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 2px solid #1a1814; font-weight: 700; font-size: 14px;
+}
+.ligne-arrow { flex: none; }
+.ligne-bank {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px;
+  max-height: 420px; overflow-y: auto;
+}
+.ligne-bank img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.ligne-bank span { display: block; font-size: 13px; }
+
+/* ── LIGNE DU TEMPS : impression (tailles en mm) ── */
+@media print {
+  .tla-print.ligne-print { display: block; overflow: visible; }
+  .ligne-page { display: flex; flex-direction: column; gap: 3mm; }
+  .ligne-page + .ligne-page { break-before: page; }
+  .ligne-row { display: flex; align-items: center; break-inside: avoid; }
+  .ligne-cartes { gap: 4mm; }
+  .ligne-slot { display: flex; align-items: center; }
+  .ligne-box {
+    flex: none; display: flex; flex-direction: column; width: var(--ligne-side); height: calc(var(--ligne-side) + 12mm);
+    border: 0.6mm solid #1a1814; border-radius: 2mm; overflow: hidden; color: #1a1814;
+  }
+  .ligne-coupe { border: 0.4mm dashed #1a1814; border-radius: 0; }
+  .ligne-visuel { position: relative; flex: none; height: calc(var(--ligne-side) - 1.2mm); }
+  .ligne-visuel .ligne-img { width: 100%; height: 100%; }
+  .ligne-visuel .ligne-num { top: 1mm; left: 1mm; width: 8mm; height: 8mm; font-size: 12pt; }
+  .ligne-word { display: block; text-align: center; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; padding: 0 1mm; }
+  .ligne-fini { margin: auto; font-size: 20pt; font-weight: 700; }
+  .ligne-fleche { flex: none; width: 8mm; text-align: center; font-size: 11pt; }
+}

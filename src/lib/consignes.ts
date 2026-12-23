@@ -1,12 +1,12 @@
 import { supabase } from './supabase';
-import { BankId, Found, normalizeWord, rankOwn, searchPictos } from './banks';
+import { BankId, Found, imageRow, normalizeWord, rankOwn, searchPictos } from './banks';
 
 const BUCKET = 'picto-consignes';
 
-export type OwnImage = { id: string; word: string; path: string; url: string };
+export type OwnImage = { id: string; word: string; path: string; url: string; category: string | null };
 
 export async function listImages(): Promise<OwnImage[]> {
-  const { data, error } = await supabase.from('picto_images').select('id, word, path').order('word');
+  const { data, error } = await supabase.from('picto_images').select('id, word, path, category').order('word');
   if (error) throw error;
   return data.map((row) => ({ ...row, url: supabase.storage.from(BUCKET).getPublicUrl(row.path).data.publicUrl }));
 }
@@ -50,12 +50,12 @@ async function toPng(file: File): Promise<Blob> {
 }
 
 // Un mot déjà présent est remplacé. L'ancien fichier reste : des tableaux enregistrés le montrent encore.
-export async function publishImage(file: File, word: string): Promise<void> {
+export async function publishImage(file: File, word: string, category: string): Promise<void> {
   const key = normalizeWord(word);
   const path = `${key.replace(/[^a-z0-9]+/g, '-')}-${Date.now()}.png`;
   const upload = await supabase.storage.from(BUCKET).upload(path, await toPng(file), { contentType: 'image/png' });
   if (upload.error) throw upload.error;
-  const { error } = await supabase.from('picto_images').upsert({ word: word.trim(), key, path }, { onConflict: 'key' });
+  const { error } = await supabase.from('picto_images').upsert(imageRow(word, key, path, category), { onConflict: 'key' });
   if (error) {
     await supabase.storage.from(BUCKET).remove([path]);
     throw error;

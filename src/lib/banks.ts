@@ -67,7 +67,16 @@ export const normalizeWord = (word: string) =>
 export const wordFromFile = (file: string) =>
   file.normalize('NFC').replace(/\.[^.]+$/, '').replace(/^\d+[-_\s]+/, '').replace(/[-_\s]+/g, ' ').trim().toLowerCase();
 
-// Banque Consignes : petite, on la propose en entier, les plus proches d'abord.
+// Envoi groupé : « Catégorie__Nom de la carte.jpg » (la catégorie garde ses tirets).
+export function parseFileName(file: string): { category: string; word: string } {
+  const name = file.normalize('NFC');
+  const cut = name.indexOf('__');
+  return cut < 0
+    ? { category: '', word: wordFromFile(name) }
+    : { category: name.slice(0, cut).trim(), word: wordFromFile(name.slice(cut + 2)) };
+}
+
+// Banque Consignes : on la propose en entier, les plus proches d'abord.
 export function rankOwn(word: string, items: { word: string; url: string }[]): Found {
   const wanted = normalizeWord(word);
   const score = (item: { word: string }) => {
@@ -90,3 +99,8 @@ export async function searchPictos(bank: Exclude<BankId, 'consignes'>, word: str
   if (!res.ok) throw new Error(`Global Symbols ${res.status}`);
   return rankLabels(term, symbolset, await res.json());
 }
+
+// Catégorie absente : le champ est omis, l'envoi garde celle déjà enregistrée.
+export const imageRow = (word: string, key: string, path: string, category: string) => ({
+  word: word.trim(), key, path, ...(category.trim() && { category: category.trim() }),
+});
